@@ -1,16 +1,19 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
-  Line,
-  LineChart,
+  Cell,
+  LabelList,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { Activity, BellRing, Info, Sparkles } from "lucide-react";
+import { Info } from "lucide-react";
+import { Button, EmptyState, Notice, PageHeader, Popover } from "../components/ui";
 import { api } from "../lib/api";
 
 interface AnalyticsData {
@@ -68,6 +71,90 @@ interface AnalyticsData {
   has_estimated_data: boolean;
 }
 
+type SeriesPoint = AnalyticsData["series"][number];
+
+const AXIS_TICK = { fontSize: 12, fill: "var(--text-secondary)" };
+
+function formatDay(value: string): string {
+  const d = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? value
+    : d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+interface TrendChartProps {
+  title: string;
+  data: SeriesPoint[];
+  dataKey: "impressions" | "engagement_rate";
+  format: (value: number) => string;
+}
+
+function TrendChart({ title, data, dataKey, format }: TrendChartProps) {
+  const gradientId = useId();
+  return (
+    <section className="surface-card min-w-0 p-6">
+      <h2 className="mb-5 text-[17px] font-semibold tracking-tight">{title}</h2>
+      <div className="h-56 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.28} />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="var(--border-subtle)" />
+            <XAxis
+              dataKey="date"
+              tick={AXIS_TICK}
+              tickFormatter={formatDay}
+              axisLine={false}
+              tickLine={false}
+              tickMargin={8}
+              minTickGap={32}
+            />
+            <YAxis tick={AXIS_TICK} tickFormatter={format} axisLine={false} tickLine={false} width={48} />
+            <Tooltip
+              cursor={{ stroke: "var(--text-secondary)", strokeOpacity: 0.4 }}
+              content={({ active, payload }) => {
+                const point = payload?.[0]?.payload as SeriesPoint | undefined;
+                if (!active || !point) return null;
+                return (
+                  <div className="glass rounded-xl px-3 py-2 text-xs shadow-lg ring-1 ring-[var(--border-subtle)]">
+                    <div className="text-[var(--text-secondary)]">
+                      {formatDay(point.date)} · <span className="capitalize">{point.data_source}</span>
+                    </div>
+                    <div className="mt-0.5 text-sm font-semibold tabular-nums">{format(point[dataKey])}</div>
+                  </div>
+                );
+              }}
+            />
+            <Area
+              type="monotone"
+              dataKey={dataKey}
+              name={title}
+              stroke="var(--accent)"
+              strokeWidth={2}
+              fill={`url(#${gradientId})`}
+              activeDot={{ r: 4, stroke: "var(--bg-surface)", strokeWidth: 2 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+    </section>
+  );
+}
+
+function StatTile({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <div className="surface-card p-5">
+      <div className="text-xs text-[var(--text-secondary)]">{label}</div>
+      <div className="mt-1 text-[32px] font-semibold tabular-nums leading-tight tracking-[-0.03em]">{value}</div>
+      <div className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">{detail}</div>
+    </div>
+  );
+}
+
 export function AnalyticsPage() {
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [alertStatus, setAlertStatus] = useState("");
@@ -90,159 +177,188 @@ export function AnalyticsPage() {
   }
 
   if (!data) {
-    return (
-      <div className="surface-card p-8 text-center text-sm text-[var(--text-secondary)]">
-        Loading analytics...
-      </div>
-    );
+    return <EmptyState>Loading analytics...</EmptyState>;
   }
 
   const { summary } = data;
+  const [headline, ...otherInsights] = data.ai_insights;
+  const topRate = Math.max(...data.by_topic.map((t) => t.engagement_rate));
+  const topTopicIndex = data.by_topic.findIndex((t) => t.engagement_rate === topRate);
+  const signedDelta = `${summary.impressions_delta_pct >= 0 ? "+" : ""}${summary.impressions_delta_pct}%`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Growth & Analytics Monitor</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Formula: <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-xs">{data.engagement_rate_formula}</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={runInactivityCheck}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)]"
-        >
-          <BellRing className="h-4 w-4 text-amber-500" /> Run Inactivity & Decline Check
-        </button>
-      </div>
+    <div className="space-y-8">
+      <PageHeader title="Analytics">
+        <Button onClick={runInactivityCheck}>Check for alerts</Button>
+      </PageHeader>
+
+      {headline && (
+        <p className="max-w-3xl text-[24px] font-semibold leading-snug tracking-[-0.02em] sm:text-[28px]">{headline}</p>
+      )}
 
       {data.has_estimated_data && (
-        <div className="subtle-panel flex items-start gap-2.5 p-3.5 text-xs text-[var(--text-secondary)]">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+        <p className="flex items-start gap-2 text-xs text-[var(--text-secondary)]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>Data Transparency:</strong> Self-serve LinkedIn APIs restrict member-level analytics. Sample or simulated entries are clearly tagged as <strong>Estimated/Demo</strong>, while any metrics you enter in Content Calendar are tagged <strong>Actual</strong>.
+            Some figures are <strong>Estimated</strong> demo data, because LinkedIn limits personal analytics. Metrics you
+            enter in Calendar are marked <strong>Actual</strong>.
           </span>
-        </div>
+        </p>
       )}
 
-      {alertStatus && (
-        <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
-          {alertStatus}
-        </div>
-      )}
+      {alertStatus && <Notice kind="ok">{alertStatus}</Notice>}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="surface-card p-4">
-          <div className="text-xs text-[var(--text-secondary)]">Total Impressions</div>
-          <div className="mt-1 text-2xl font-bold">{summary.total_impressions.toLocaleString()}</div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            30d delta: {summary.impressions_delta_pct >= 0 ? `+${summary.impressions_delta_pct}%` : `${summary.impressions_delta_pct}%`}
+        <StatTile
+          label="Impressions"
+          value={summary.total_impressions.toLocaleString()}
+          detail={`${signedDelta} in 30 days`}
+        />
+        <div className="relative">
+          <StatTile
+            label="Engagement rate"
+            value={`${summary.engagement_rate}%`}
+            detail={`${summary.total_reactions} reactions · ${summary.total_comments} comments`}
+          />
+          <div className="absolute right-3 top-3">
+            <Popover
+              trigger={<Info className="h-4 w-4" />}
+              triggerLabel="How engagement rate is calculated"
+              triggerClassName="cursor-pointer rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-black/[0.05] dark:hover:bg-white/10"
+              panelClassName="right-0 top-full mt-1 w-60 p-3 leading-relaxed"
+            >
+              {data.engagement_rate_formula}
+            </Popover>
           </div>
         </div>
-        <div className="surface-card p-4">
-          <div className="text-xs text-[var(--text-secondary)]">Avg Engagement Rate</div>
-          <div className="mt-1 text-2xl font-bold">{summary.engagement_rate}%</div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            {summary.total_reactions} reactions · {summary.total_comments} comments
-          </div>
-        </div>
-        <div className="surface-card p-4">
-          <div className="text-xs text-[var(--text-secondary)]">Followers & Views</div>
-          <div className="mt-1 text-2xl font-bold">{summary.followers_count.toLocaleString()}</div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            {summary.profile_views} recent profile views
-          </div>
-        </div>
-        <div className="surface-card p-4">
-          <div className="text-xs text-[var(--text-secondary)]">Posting Consistency</div>
-          <div className="mt-1 text-2xl font-bold">{summary.posting_streak_weeks}w streak</div>
-          <div className="mt-1 text-xs text-[var(--text-secondary)]">
-            {summary.days_since_last_post} days since last post
-          </div>
-        </div>
+        <StatTile
+          label="Followers"
+          value={summary.followers_count.toLocaleString()}
+          detail={`${summary.profile_views} profile views`}
+        />
+        <StatTile
+          label="Weekly streak"
+          value={`${summary.posting_streak_weeks}w`}
+          detail={
+            summary.days_since_last_post >= 999 ? "No posts yet" : `Last post ${summary.days_since_last_post}d ago`
+          }
+        />
       </div>
 
-      {/* Charts */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-            <Activity className="h-4 w-4 text-[#0a66c2]" /> Impressions & Engagement Trend
-          </h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data.series}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line yAxisId="left" type="monotone" dataKey="impressions" stroke="#0a66c2" strokeWidth={2.5} name="Impressions" />
-                <Line yAxisId="right" type="monotone" dataKey="engagement_rate" stroke="#10b981" strokeWidth={2} name="ER %" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
+      {data.series.length > 0 && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <TrendChart
+            title="Impressions"
+            data={data.series}
+            dataKey="impressions"
+            format={(v) => v.toLocaleString()}
+          />
+          <TrendChart
+            title="Engagement rate"
+            data={data.series}
+            dataKey="engagement_rate"
+            format={(v) => `${v}%`}
+          />
+        </div>
+      )}
 
-        <section className="surface-card p-5">
-          <h2 className="mb-4 text-sm font-semibold">Engagement Rate by Topic (%)</h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.by_topic}>
-                <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="topic" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="engagement_rate" fill="#0a66c2" radius={[6, 6, 0, 0]} name="ER %" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {data.by_topic.length > 0 && (
+          <section className="surface-card min-w-0 p-6">
+            <h2 className="mb-4 text-[17px] font-semibold tracking-tight">Engagement by topic</h2>
+            <div style={{ height: data.by_topic.length * 44 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data.by_topic} layout="vertical" margin={{ top: 0, right: 52, bottom: 0, left: 0 }}>
+                  <XAxis type="number" hide domain={[0, "dataMax"]} />
+                  <YAxis
+                    type="category"
+                    dataKey="topic"
+                    tick={{ ...AXIS_TICK, fill: "var(--text-primary)" }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={130}
+                  />
+                  <Tooltip
+                    cursor={{ fill: "var(--border-subtle)" }}
+                    content={({ active, payload }) => {
+                      const topic = payload?.[0]?.payload as AnalyticsData["by_topic"][number] | undefined;
+                      if (!active || !topic) return null;
+                      return (
+                        <div className="glass rounded-xl px-3 py-2 text-xs shadow-lg ring-1 ring-[var(--border-subtle)]">
+                          <div className="font-semibold">{topic.topic}</div>
+                          <div className="mt-0.5 text-[var(--text-secondary)]">
+                            {topic.engagement_rate}% · {topic.posts} post{topic.posts === 1 ? "" : "s"} ·{" "}
+                            {topic.avg_impressions.toLocaleString()} avg impressions
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  <Bar dataKey="engagement_rate" name="Engagement rate" radius={[0, 4, 4, 0]} barSize={16}>
+                    {data.by_topic.map((t, i) => (
+                      <Cell key={t.topic} fill={i === topTopicIndex ? "var(--accent)" : "var(--chart-muted)"} />
+                    ))}
+                    <LabelList
+                      dataKey="engagement_rate"
+                      position="right"
+                      formatter={(v: number) => `${v}%`}
+                      style={{ fontSize: 12, fill: "var(--text-secondary)" }}
+                    />
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+        )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4 text-[#0a66c2]" /> AI Growth Diagnosis
-          </h2>
-          <ul className="space-y-2 text-xs leading-relaxed">
-            {data.ai_insights.map((ins, i) => (
-              <li key={i} className="subtle-panel p-3">{ins}</li>
-            ))}
-          </ul>
-
-          <h3 className="mt-5 mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-            Best Posting Times (Observed Data)
-          </h3>
-          <div className="grid grid-cols-2 gap-2">
-            {data.best_posting_times.map((t) => (
-              <div key={t.time_slot} className="rounded-xl border border-[var(--border-subtle)] p-2.5 text-xs">
-                <div className="font-semibold">{t.time_slot}</div>
-                <div className="text-[var(--text-secondary)]">
-                  {t.engagement_rate}% ER · {t.avg_impressions.toLocaleString()} avg imp
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="surface-card p-5">
-          <h2 className="mb-3 text-sm font-semibold">Best Performing Posts</h2>
-          <div className="space-y-2.5">
-            {data.best_posts.map((bp) => (
-              <div key={bp.id} className="rounded-xl border border-[var(--border-subtle)] p-3 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">{bp.topic}</span>
-                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] capitalize">
-                    {bp.data_source} · {bp.engagement_rate}% ER
+        {data.best_posting_times.length > 0 && (
+          <section className="surface-card min-w-0 p-6">
+            <h2 className="text-[17px] font-semibold tracking-tight">Best times to post</h2>
+            <ul className="mt-2 divide-y divide-[var(--border-subtle)]">
+              {data.best_posting_times.map((t) => (
+                <li key={t.time_slot} className="flex items-baseline justify-between gap-4 py-3 last:pb-0">
+                  <span className="text-sm">{t.time_slot}</span>
+                  <span className="text-right text-xs tabular-nums text-[var(--text-secondary)]">
+                    {t.engagement_rate}% · {t.avg_impressions.toLocaleString()} avg impressions
                   </span>
-                </div>
-                <p className="mt-1 text-[var(--text-secondary)]">{bp.excerpt}...</p>
-                <div className="mt-1 font-medium">{bp.impressions.toLocaleString()} impressions</div>
-              </div>
-            ))}
-          </div>
-        </section>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {otherInsights.length > 0 && (
+          <section className="surface-card min-w-0 p-6">
+            <h2 className="text-[17px] font-semibold tracking-tight">More insights</h2>
+            <ul className="mt-2 divide-y divide-[var(--border-subtle)]">
+              {otherInsights.map((ins, i) => (
+                <li key={i} className="py-3 text-sm leading-relaxed last:pb-0">
+                  {ins}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {data.best_posts.length > 0 && (
+          <section className="surface-card min-w-0 p-6">
+            <h2 className="text-[17px] font-semibold tracking-tight">Top posts</h2>
+            <ul className="mt-2 divide-y divide-[var(--border-subtle)]">
+              {data.best_posts.map((bp) => (
+                <li key={bp.id} className="py-3.5 last:pb-0">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-sm font-medium">{bp.topic}</span>
+                    <span className="shrink-0 text-xs capitalize text-[var(--text-secondary)]">{bp.data_source}</span>
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-xs text-[var(--text-secondary)]">{bp.excerpt}...</p>
+                  <div className="mt-1 text-xs tabular-nums">
+                    {bp.impressions.toLocaleString()} impressions · {bp.engagement_rate}% engagement
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

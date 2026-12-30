@@ -1,18 +1,33 @@
 @import "tailwindcss";
 
+/* dark: follows the in-app toggle, falling back to the OS when set to "system" */
+@custom-variant dark {
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:has(> head > meta[name="color-scheme"][content="light dark"]) & {
+      @slot;
+    }
+  }
+}
+
 :root {
   color-scheme: light dark;
-  --bg-canvas: light-dark(#f6f8fb, #0b0f17);
-  --bg-surface: light-dark(#ffffff, #121824);
-  --bg-subtle: light-dark(#eef2f7, #1a2233);
-  --text-primary: light-dark(#0f172a, #f1f5f9);
-  --text-secondary: light-dark(#475569, #94a3b8);
-  --border-subtle: light-dark(#e2e8f0, #232e42);
-  --accent: light-dark(#0a66c2, #38bdf8);
-  --accent-contrast: light-dark(#ffffff, #082f49);
-  --color-scrollbar-track: light-dark(#eef2f7, #121824);
-  --color-scrollbar-thumb: light-dark(#94a3b8, #475569);
-  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
+  --bg-canvas: light-dark(#f5f5f7, #000000);
+  --bg-surface: light-dark(#ffffff, #1c1c1e);
+  --bg-subtle: light-dark(#f5f5f7, #2c2c2e);
+  --text-primary: light-dark(#1d1d1f, #f5f5f7);
+  --text-secondary: light-dark(#6e6e73, #a1a1a6);
+  --border-subtle: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1));
+  /* Fill behind white text */
+  --accent: #0071e3;
+  --accent-hover: #0066cc;
+  /* Accent-colored text and links; never behind white text */
+  --link: light-dark(#0066cc, #2997ff);
+  --chart-muted: light-dark(#c7c7cc, #48484a);
+  --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-color: light-dark(#c7c7cc, #48484a) transparent;
   accent-color: var(--accent);
 }
 
@@ -24,24 +39,83 @@
   color-scheme: light;
 }
 
+/* xs is the secondary/button size and sm the body size; nothing renders below 12px */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}
+
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-link: var(--link);
+}
+
 body {
   margin: 0;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", sans-serif;
+  font-size: 15px;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
 }
 
-.surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.875rem;
+/* Scoped to figures: on body text it also widens hyphens */
+.recharts-text,
+input[type="number"],
+input[type="datetime-local"] {
+  font-variant-numeric: tabular-nums;
 }
 
-.subtle-panel {
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  border-radius: 0.75rem;
+.lucide {
+  stroke-width: 1.5;
+}
+
+@layer components {
+  .surface-card {
+    background-color: var(--bg-surface);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06)),
+      0 4px 20px light-dark(rgb(0 0 0 / 0.04), transparent);
+  }
+
+  /* Same color as the light canvas, so use only inside a surface */
+  .subtle-panel {
+    background-color: var(--bg-subtle);
+    border-radius: 0.75rem;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background-color: var(--bg-subtle);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Reserved for the AI Generate button */
+  .ai-glow {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ai-glow::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #0a84ff, #bf5af2, #ff375f, #ff9f0a);
+    filter: blur(9px);
+    opacity: 0.45;
+  }
+
+  .glass {
+    background-color: color-mix(in srgb, var(--bg-surface) 72%, transparent);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
 }
 
 /* Native <dialog> modal scroll containment & backdrop */
@@ -49,16 +123,24 @@ dialog:modal {
   overscroll-behavior: contain;
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
+  border: 0;
+  border-radius: 1.25rem;
   padding: 0;
   max-width: min(92vw, 40rem);
   width: 100%;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.28);
+  transition:
+    opacity 0.3s,
+    transform 0.3s var(--ease-apple);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
 }
 
 dialog::backdrop {
-  background-color: rgba(15, 23, 42, 0.55);
+  background-color: rgb(0 0 0 / 0.4);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -71,4 +153,13 @@ button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

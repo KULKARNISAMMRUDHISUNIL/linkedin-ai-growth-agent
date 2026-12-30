@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { Brain, RefreshCw, Upload, Save } from "lucide-react";
+import { RefreshCw, Upload } from "lucide-react";
 import { ModalDialog } from "../components/ModalDialog";
+import { Button, EmptyState, Notice, PageHeader, buttonClass } from "../components/ui";
 import { api } from "../lib/api";
 
 interface PersonalityProfile {
@@ -97,80 +98,70 @@ export function PersonalityPage() {
 
   if (!profile) {
     return (
-      <div className="surface-card p-8 text-center text-sm text-[var(--text-secondary)]">
+      <EmptyState>
         Loading AI Writing Personality...
-      </div>
+      </EmptyState>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Writing Personality Engine</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Trained on {profile.samples_analyzed} historical posts & comments so every draft sounds unmistakably like you.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)]"
-          >
-            <Upload className="h-3.5 w-3.5" /> Import Past Posts
-          </button>
-          <button
-            type="button"
-            onClick={handleRetrain}
-            disabled={retraining}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004182]"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${retraining ? "animate-spin" : ""}`} />
-            Retrain Style Model
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="Writing Personality"
+        subtitle={<>Learned from {profile.samples_analyzed} of your posts and comments.</>}
+      >
+        <Button
+          onClick={() => setImportOpen(true)}
+        >
+          <Upload className="h-3.5 w-3.5" /> Import Past Posts
+        </Button>
+        <Button
+          variant="primary"
+          onClick={handleRetrain}
+          disabled={retraining}
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${retraining ? "animate-spin" : ""}`} />
+          Retrain Style Model
+        </Button>
+      </PageHeader>
 
       {msg && (
-        <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+        <Notice kind="ok">
           {msg}
-        </div>
+        </Notice>
       )}
 
-      <div className="surface-card p-5">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <Brain className="h-4 w-4 text-[#0a66c2]" /> Personal Voice Summary
-        </div>
+      <div className="surface-card p-6">
+        <h2 className="text-[17px] font-semibold tracking-tight">Your voice</h2>
         <p className="mt-2 text-sm leading-relaxed">{profile.writing_personality}</p>
         <p className="mt-2 text-xs text-[var(--text-secondary)]">{profile.style_summary}</p>
 
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="subtle-panel p-3 text-xs">
             <div className="text-[var(--text-secondary)]">Avg Post Length</div>
-            <div className="mt-1 font-bold">{profile.avg_post_length} words</div>
+            <div className="mt-1 font-semibold">{profile.avg_post_length} words</div>
           </div>
           <div className="subtle-panel p-3 text-xs">
             <div className="text-[var(--text-secondary)]">Paragraph Rhythm</div>
-            <div className="mt-1 font-bold">~{profile.avg_paragraph_length} words</div>
+            <div className="mt-1 font-semibold">~{profile.avg_paragraph_length} words</div>
           </div>
           <div className="subtle-panel p-3 text-xs">
             <div className="text-[var(--text-secondary)]">Emoji Usage</div>
-            <div className="mt-1 font-bold">{profile.emoji_usage}</div>
+            <div className="mt-1 font-semibold">{profile.emoji_usage}</div>
           </div>
           <div className="subtle-panel p-3 text-xs">
             <div className="text-[var(--text-secondary)]">Hashtag Style</div>
-            <div className="mt-1 font-bold">{profile.hashtag_style}</div>
+            <div className="mt-1 font-semibold">{profile.hashtag_style}</div>
           </div>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card space-y-3 p-5">
-          <h2 className="text-sm font-semibold">Post Structure & Vocabulary</h2>
-          <div className="space-y-2 text-xs">
+        <section className="surface-card space-y-4 p-6">
+          <h2 className="text-[17px] font-semibold tracking-tight">Post Structure & Vocabulary</h2>
+          <div className="divide-y divide-[var(--border-subtle)] text-xs">
             {Object.entries(profile.typical_post_structure || {}).map(([k, v]) => (
-              <div key={k} className="subtle-panel p-2.5">
+              <div key={k} className="py-2.5">
                 <span className="font-semibold capitalize">{k.replace("_", " ")}: </span>
                 <span className="text-[var(--text-secondary)]">{v}</span>
               </div>
@@ -182,7 +173,7 @@ export function PersonalityPage() {
               {[...(profile.common_expressions || []), ...(profile.vocabulary_preferences || [])]
                 .slice(0, 14)
                 .map((word) => (
-                  <span key={word} className="rounded-full bg-[#0a66c2]/12 px-2.5 py-0.5 text-[11px] font-medium text-[#0a66c2] dark:text-sky-400">
+                  <span key={word} className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-1 text-[12px]">
                     {word}
                   </span>
                 ))}
@@ -190,11 +181,11 @@ export function PersonalityPage() {
           </div>
         </section>
 
-        <section className="surface-card space-y-3 p-5">
-          <h2 className="text-sm font-semibold">Commenting Personality</h2>
-          <div className="space-y-2 text-xs">
+        <section className="surface-card space-y-4 p-6">
+          <h2 className="text-[17px] font-semibold tracking-tight">Commenting Personality</h2>
+          <div className="divide-y divide-[var(--border-subtle)] text-xs">
             {Object.entries(profile.commenting_personality || {}).map(([k, v]) => (
-              <div key={k} className="subtle-panel p-2.5">
+              <div key={k} className="py-2.5">
                 <span className="font-semibold capitalize">{k.replace(/_/g, " ")}: </span>
                 <span className="text-[var(--text-secondary)]">{String(v)}</span>
               </div>
@@ -203,21 +194,21 @@ export function PersonalityPage() {
         </section>
       </div>
 
-      <form onSubmit={handleSavePreferences} className="surface-card space-y-4 p-5">
-        <h2 className="text-sm font-semibold">Tone & Anti-Cliché Exclusions</h2>
+      <form onSubmit={handleSavePreferences} className="surface-card space-y-5 p-6">
+        <h2 className="text-[17px] font-semibold tracking-tight">Tone & Anti-Cliché Exclusions</h2>
         <div>
           <label htmlFor="pref-tone" className="mb-1 block text-xs font-medium">Preferred Tone</label>
-          <input id="pref-tone" value={toneInput} onChange={(e) => setToneInput(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+          <input id="pref-tone" value={toneInput} onChange={(e) => setToneInput(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="avoid-words" className="mb-1 block text-xs font-medium">
             Words & Expressions You Avoid (comma-separated — strictly stripped from AI output)
           </label>
-          <textarea id="avoid-words" rows={2} value={avoidedInput} onChange={(e) => setAvoidedInput(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-3 text-sm" />
+          <textarea id="avoid-words" rows={2} value={avoidedInput} onChange={(e) => setAvoidedInput(e.target.value)} className="field" />
         </div>
-        <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)]">
-          <Save className="h-3.5 w-3.5" /> Save Voice Guardrails
-        </button>
+        <Button variant="primary" type="submit">
+          Save Voice Guardrails
+        </Button>
       </form>
 
       <ModalDialog open={importOpen} onClose={() => setImportOpen(false)} title="Import Real LinkedIn History">
@@ -227,7 +218,7 @@ export function PersonalityPage() {
             <p className="text-[var(--text-secondary)]">
               From LinkedIn Settings &rarr; Data Privacy &rarr; Get a copy of your data, upload your exported archive (.zip) or individual Shares.csv / Comments.csv / Connections.csv files.
             </p>
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0a66c2] px-3 py-1.5 font-semibold text-white hover:bg-[#004182]">
+            <label className={buttonClass("primary", "sm", "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent")}>
               <Upload className="h-3.5 w-3.5" /> Choose ZIP or CSV File
               <input type="file" accept=".zip,.csv" onChange={handleImportArchive} className="sr-only" />
             </label>
@@ -237,15 +228,15 @@ export function PersonalityPage() {
             <div className="text-xs font-semibold">Option 2: Paste Past LinkedIn Posts</div>
             <div>
               <label htmlFor="imp-topic" className="mb-1 block text-xs font-medium">Primary Topic</label>
-              <input id="imp-topic" value={importTopic} onChange={(e) => setImportTopic(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+              <input id="imp-topic" value={importTopic} onChange={(e) => setImportTopic(e.target.value)} className="field" />
             </div>
             <div>
               <label htmlFor="imp-text" className="mb-1 block text-xs font-medium">Posts Text (separate posts with ---)</label>
-              <textarea id="imp-text" rows={6} required value={importText} onChange={(e) => setImportText(e.target.value)} placeholder={"First past post...\n---\nSecond past post..."} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-3 text-sm" />
+              <textarea id="imp-text" rows={6} required value={importText} onChange={(e) => setImportText(e.target.value)} placeholder={"First past post...\n---\nSecond past post..."} className="field" />
             </div>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setImportOpen(false)} className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs">Cancel</button>
-              <button type="submit" className="rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white">Import &amp; Train</button>
+              <Button onClick={() => setImportOpen(false)}>Cancel</Button>
+              <Button variant="primary" type="submit">Import &amp; Train</Button>
             </div>
           </form>
         </div>

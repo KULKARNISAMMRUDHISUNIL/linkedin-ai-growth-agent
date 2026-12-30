@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  AlertOctagon,
   BarChart3,
   BookMarked,
   Brain,
@@ -18,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { AuthScreen } from "./components/AuthScreen";
+import { Button, EmptyState, Notice } from "./components/ui";
 import { api, getAuthToken, setAuthToken } from "./lib/api";
 import {
   applyThemePreference,
@@ -38,18 +38,119 @@ import { PersonalityPage } from "./pages/PersonalityPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { NavPage, OverviewData } from "./types";
 
-const NAV_ITEMS: Array<{ id: NavPage; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "create", label: "Create Post", icon: PenSquare },
-  { id: "calendar", label: "Content Calendar", icon: CalendarDays },
-  { id: "engagement", label: "Engagement Inbox", icon: Inbox },
-  { id: "network", label: "My Network", icon: Users },
-  { id: "ideas", label: "Content Ideas", icon: Lightbulb },
-  { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "personality", label: "Writing Personality", icon: Brain },
-  { id: "kb", label: "Knowledge Base", icon: BookMarked },
-  { id: "settings", label: "Automation Settings", icon: Settings },
+interface NavItem {
+  id: NavPage;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}
+
+const NAV_GROUPS: Array<{ heading: string; items: NavItem[] }> = [
+  {
+    heading: "Workspace",
+    items: [
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "create", label: "Create Post", icon: PenSquare },
+      { id: "calendar", label: "Calendar", icon: CalendarDays },
+      { id: "engagement", label: "Engagement", icon: Inbox },
+    ],
+  },
+  {
+    heading: "Growth",
+    items: [
+      { id: "ideas", label: "Ideas", icon: Lightbulb },
+      { id: "analytics", label: "Analytics", icon: BarChart3 },
+      { id: "network", label: "Network", icon: Users },
+    ],
+  },
+  {
+    heading: "Memory",
+    items: [
+      { id: "personality", label: "Personality", icon: Brain },
+      { id: "kb", label: "Knowledge Base", icon: BookMarked },
+    ],
+  },
 ];
+
+const SETTINGS_ITEM: NavItem = { id: "settings", label: "Settings", icon: Settings };
+
+const ROW_CLASS =
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left text-sm transition-colors";
+const ROW_IDLE_CLASS =
+  "text-[var(--text-secondary)] hover:bg-black/[0.04] hover:text-[var(--text-primary)] dark:hover:bg-white/[0.06]";
+const ICON_BUTTON_CLASS =
+  "cursor-pointer rounded-full p-2 text-[var(--text-secondary)] transition-colors hover:bg-black/[0.05] hover:text-[var(--text-primary)] dark:hover:bg-white/10";
+
+interface NavigationProps {
+  activePage: NavPage;
+  engagementBadge: number;
+  accountName: string;
+  isDark: boolean;
+  onNavigate: (page: NavPage) => void;
+  onToggleTheme: () => void;
+  onLogout: () => void;
+}
+
+/** Sidebar contents, shared by the desktop sidebar and the mobile drawer. */
+function Navigation({
+  activePage,
+  engagementBadge,
+  accountName,
+  isDark,
+  onNavigate,
+  onToggleTheme,
+  onLogout,
+}: NavigationProps) {
+  const renderItem = ({ id, label, icon: Icon }: NavItem) => {
+    const active = activePage === id;
+    const badge = id === "engagement" ? engagementBadge : 0;
+    return (
+      <button
+        key={id}
+        type="button"
+        aria-current={active ? "page" : undefined}
+        onClick={() => onNavigate(id)}
+        className={`${ROW_CLASS} ${
+          active ? "bg-black/[0.06] font-medium text-[var(--text-primary)] dark:bg-white/10" : ROW_IDLE_CLASS
+        }`}
+      >
+        <Icon className="h-[18px] w-[18px] shrink-0" />
+        <span className="flex-1 truncate">{label}</span>
+        {badge > 0 && <span className="text-xs tabular-nums text-[var(--text-secondary)]">{badge}</span>}
+      </button>
+    );
+  };
+
+  return (
+    <>
+      <nav aria-label="Primary navigation" className="min-h-0 flex-1 space-y-6 overflow-y-auto px-3 py-2">
+        {NAV_GROUPS.map(({ heading, items }) => (
+          <div key={heading}>
+            <div className="mb-1 px-2.5 text-[12px] font-medium text-[var(--text-secondary)]">{heading}</div>
+            <div className="space-y-0.5">{items.map(renderItem)}</div>
+          </div>
+        ))}
+      </nav>
+
+      <div className="space-y-0.5 border-t border-[var(--border-subtle)] p-3">
+        {renderItem(SETTINGS_ITEM)}
+        <button type="button" onClick={onLogout} className={`${ROW_CLASS} ${ROW_IDLE_CLASS}`}>
+          <LogOut className="h-[18px] w-[18px]" /> Sign Out
+        </button>
+        <div className="flex items-center justify-between gap-2 pl-2.5 pt-1">
+          <span className="truncate text-xs font-medium">{accountName}</span>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            className={ICON_BUTTON_CLASS}
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
 
 export function App() {
   const [token, setToken] = useState<string | null>(() => getAuthToken());
@@ -136,181 +237,92 @@ export function App() {
     );
   }
 
-  const effectiveDark = getEffectiveTheme(themePref) === "dark";
+  const navigation = (
+    <Navigation
+      activePage={activePage}
+      engagementBadge={overview ? overview.kpis.pending_comments + overview.kpis.pending_replies : 0}
+      accountName={overview?.user.full_name || "Account"}
+      isDark={getEffectiveTheme(themePref) === "dark"}
+      onNavigate={(page) => handleNavigate(page)}
+      onToggleTheme={() => setThemePref(toggleTwoStateTheme(themePref))}
+      onLogout={handleLogout}
+    />
+  );
 
   return (
     <div className="flex min-h-screen">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex">
-        <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a66c2] text-sm font-bold text-white">
-            in
-          </div>
-          <div>
-            <div className="text-sm font-bold leading-tight">LinkedIn AI Agent</div>
-            <div className="text-[11px] text-[var(--text-secondary)]">Personal Growth Copilot</div>
-          </div>
-        </div>
-
-        <nav aria-label="Primary navigation" className="flex-1 space-y-1 p-3">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activePage === id;
-            const badge =
-              id === "engagement" && overview
-                ? overview.kpis.pending_comments + overview.kpis.pending_replies
-                : 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleNavigate(id)}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
-                  active
-                    ? "bg-[#0a66c2] text-white shadow-sm"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </span>
-                {badge > 0 && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      active ? "bg-white/20 text-white" : "bg-[#0a66c2]/15 text-[#0a66c2] dark:text-sky-400"
-                    }`}
-                  >
-                    {badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="space-y-2 border-t border-[var(--border-subtle)] p-3">
-          <div className="flex items-center justify-between px-2 py-1 text-xs">
-            <span className="truncate font-medium">{overview?.user.full_name || "Account"}</span>
-            <button
-              type="button"
-              onClick={() => setThemePref(toggleTwoStateTheme(themePref))}
-              aria-label={effectiveDark ? "Switch to light theme" : "Switch to dark theme"}
-              className="rounded-lg p-1.5 text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-            >
-              {effectiveDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-          >
-            <LogOut className="h-4 w-4" /> Sign Out
-          </button>
-        </div>
+      <aside className="glass sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] lg:flex">
+        <div className="px-5.5 pb-4 pt-6 text-[17px] font-semibold tracking-tight">Growth Agent</div>
+        {navigation}
       </aside>
 
-      {/* Mobile Header + Drawer */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 lg:hidden">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="rounded-lg p-2 hover:bg-[var(--bg-subtle)]"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <span className="text-sm font-bold">LinkedIn AI Agent</span>
-          </div>
+        {/* Mobile Header + Drawer */}
+        <header className="glass sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-[var(--border-subtle)] px-3 lg:hidden">
           <button
             type="button"
-            onClick={() => setThemePref(toggleTwoStateTheme(themePref))}
-            aria-label={effectiveDark ? "Switch to light theme" : "Switch to dark theme"}
-            className="rounded-lg p-2 hover:bg-[var(--bg-subtle)]"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open navigation menu"
+            className={ICON_BUTTON_CLASS}
           >
-            {effectiveDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Menu className="h-5 w-5" />
           </button>
+          <span className="text-[17px] font-semibold tracking-tight">Growth Agent</span>
         </header>
 
         {mobileMenuOpen && (
           <div className="fixed inset-0 z-50 flex lg:hidden">
-            <div className="w-72 bg-[var(--bg-surface)] p-4 shadow-xl">
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-bold">Navigation</span>
+            <div className="flex h-full w-72 flex-col bg-[var(--bg-surface)] shadow-xl">
+              <div className="flex items-center justify-between py-3 pl-5.5 pr-3">
+                <span className="text-[17px] font-semibold tracking-tight">Growth Agent</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="rounded-lg p-1.5 hover:bg-[var(--bg-subtle)]"
+                  className={ICON_BUTTON_CLASS}
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <nav className="space-y-1">
-                {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleNavigate(id)}
-                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium ${
-                      activePage === id ? "bg-[#0a66c2] text-white" : "text-[var(--text-secondary)]"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </button>
-                ))}
-              </nav>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="mt-6 flex w-full items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium"
-              >
-                <LogOut className="h-4 w-4" /> Sign Out
-              </button>
+              {navigation}
             </div>
-            <div className="flex-1 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
+            <div className="flex-1 bg-black/40" onClick={() => setMobileMenuOpen(false)} />
           </div>
         )}
 
         {overview?.global_emergency_stop && (
-          <div className="flex items-center justify-between bg-rose-600 px-4 py-2 text-xs font-semibold text-white">
-            <span className="flex items-center gap-2">
-              <AlertOctagon className="h-4 w-4" />
-              GLOBAL EMERGENCY STOP ACTIVE — Scheduled publishing & automated engagement are paused.
-            </span>
-            <button
-              type="button"
-              onClick={() => handleNavigate("settings")}
-              className="rounded-lg bg-white/20 px-2.5 py-1 hover:bg-white/30"
+          <div className="pointer-events-none sticky top-16 z-20 flex justify-center px-4 pt-3 lg:top-0">
+            <div
+              role="status"
+              className="glass pointer-events-auto flex items-center gap-3 rounded-full py-1.5 pl-4 pr-1.5 text-xs shadow-lg ring-1 ring-[var(--border-subtle)]"
             >
-              Manage
-            </button>
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-rose-500" />
+              <span>Emergency stop is on. Publishing and engagement are paused.</span>
+              <Button size="sm" onClick={() => handleNavigate("settings")}>
+                Manage
+              </Button>
+            </div>
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-10">
           {oauthBanner && (
-            <div
-              role="status"
-              className={`mb-4 flex items-center justify-between rounded-xl px-4 py-2.5 text-xs font-medium ${
-                oauthBanner.kind === "ok"
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
-              }`}
-            >
-              <span>{oauthBanner.text}</span>
-              <button type="button" onClick={() => setOauthBanner(null)} className="ml-3 underline">
-                Dismiss
-              </button>
+            <div className="mb-6">
+              <Notice kind={oauthBanner.kind === "ok" ? "ok" : "error"}>
+                <span className="flex items-center justify-between gap-3">
+                  {oauthBanner.text}
+                  <button type="button" onClick={() => setOauthBanner(null)} className="cursor-pointer underline">
+                    Dismiss
+                  </button>
+                </span>
+              </Notice>
             </div>
           )}
           {!overview && loading ? (
-            <div className="surface-card p-10 text-center text-sm text-[var(--text-secondary)]">
-              Loading your LinkedIn AI Growth workspace...
-            </div>
+            <EmptyState>
+              Loading your workspace...
+            </EmptyState>
           ) : !overview ? null : activePage === "overview" ? (
             <OverviewPage data={overview} onNavigate={handleNavigate} onRefresh={loadOverview} />
           ) : activePage === "create" ? (
