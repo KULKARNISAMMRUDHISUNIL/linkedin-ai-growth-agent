@@ -332,7 +332,7 @@ export function CreatePostPage({
             <div>
               <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
                 <label htmlFor="post-editor">Your post</label>
-                <span>{wordCount} words</span>
+                <span className="tabular-nums">{wordCount} words</span>
               </div>
               <textarea
                 id="post-editor"
@@ -440,7 +440,7 @@ export function CreatePostPage({
           <section className="surface-card space-y-4 p-6">
             <h2 className="text-[17px] font-semibold tracking-tight">Publish</h2>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
               <div>
                 <label htmlFor="sched-dt" className="mb-1.5 block text-xs text-[var(--text-secondary)]">
                   Date and time

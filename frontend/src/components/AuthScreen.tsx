@@ -39,7 +39,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       <h1 className="text-center text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[56px]">
         Your voice. Amplified.
       </h1>
-      <p className="mt-4 max-w-md text-center text-[17px] text-[var(--text-secondary)] sm:text-[19px]">
+      <p className="mt-4 max-w-md text-balance text-center text-[17px] text-[var(--text-secondary)] sm:text-[19px]">
         Plan, write, and schedule LinkedIn posts that sound like you.
       </p>
 
@@ -128,7 +128,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         </form>
       </div>
 
-      <p className="mt-6 max-w-[400px] text-center text-xs text-[var(--text-secondary)]">
+      <p className="mt-6 max-w-[400px] text-balance text-center text-xs text-[var(--text-secondary)]">
         Official LinkedIn sign-in, encrypted tokens, and no made-up data.
       </p>
     </main>

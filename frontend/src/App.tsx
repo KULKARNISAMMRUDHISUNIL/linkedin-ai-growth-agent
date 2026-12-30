@@ -115,7 +115,7 @@ function Navigation({
       >
         <Icon className="h-[18px] w-[18px] shrink-0" />
         <span className="flex-1 truncate">{label}</span>
-        {badge > 0 && <span className="text-xs text-[var(--text-secondary)]">{badge}</span>}
+        {badge > 0 && <span className="text-xs tabular-nums text-[var(--text-secondary)]">{badge}</span>}
       </button>
     );
   };

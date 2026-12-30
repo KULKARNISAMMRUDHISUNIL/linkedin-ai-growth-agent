@@ -25,6 +25,7 @@
   --accent-hover: #0066cc;
   /* Accent-colored text and links; never behind white text */
   --link: light-dark(#0066cc, #2997ff);
+  --chart-muted: light-dark(#c7c7cc, #48484a);
   --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
   scrollbar-color: light-dark(#c7c7cc, #48484a) transparent;
   accent-color: var(--accent);
@@ -54,10 +55,16 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", sans-serif;
   font-size: 15px;
-  font-variant-numeric: tabular-nums;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Scoped to figures: on body text it also widens hyphens */
+.recharts-text,
+input[type="number"],
+input[type="datetime-local"] {
+  font-variant-numeric: tabular-nums;
 }
 
 .lucide {

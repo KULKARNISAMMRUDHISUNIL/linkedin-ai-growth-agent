@@ -96,7 +96,7 @@ export function NetworkPage() {
                     </div>
                   </div>
                 </div>
-                <span className="shrink-0 text-xs text-[var(--text-secondary)]">
+                <span className="shrink-0 text-xs tabular-nums text-[var(--text-secondary)]">
                   {Math.round(p.relationship_strength)}% match
                 </span>
               </div>

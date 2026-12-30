@@ -15,8 +15,8 @@ function KpiTile({ label, value, detail }: { label: string; value: React.ReactNo
   return (
     <div className="surface-card p-5">
       <div className="text-xs text-[var(--text-secondary)]">{label}</div>
-      <div className="mt-1 text-[32px] font-semibold leading-tight tracking-[-0.03em]">{value}</div>
-      <div className="mt-1 text-xs text-[var(--text-secondary)]">{detail}</div>
+      <div className="mt-1 text-[32px] font-semibold tabular-nums leading-tight tracking-[-0.03em]">{value}</div>
+      <div className="mt-1 text-xs tabular-nums text-[var(--text-secondary)]">{detail}</div>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
   return (
     <div className="space-y-8">
       <PageHeader title={`${greetingForNow()}, ${data.user.full_name.split(" ")[0]}.`}>
-        <Button variant="ghost" onClick={() => onNavigate("personality")}>
+        <Button variant="ghost" className="-ml-4 sm:ml-0" onClick={() => onNavigate("personality")}>
           <Upload className="h-4 w-4" /> Import LinkedIn data
         </Button>
         {isConnected ? (
@@ -85,7 +85,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
 
       <form
         onSubmit={handlePromptSubmit}
-        className="surface-card flex items-center gap-2 p-2.5 pl-5 focus-within:outline-2 focus-within:outline-accent"
+        className="surface-card flex items-center gap-2 p-2 pl-4 sm:p-2.5 sm:pl-5 focus-within:outline-2 focus-within:outline-accent"
       >
         <input
           type="text"
@@ -93,7 +93,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder="What would you like to share today?"
-          className="min-w-0 flex-1 bg-transparent py-3 text-[17px] outline-none placeholder:text-[var(--text-secondary)] sm:text-[19px]"
+          className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[var(--text-secondary)] sm:text-[19px]"
         />
         <Button variant="primary" type="submit" aria-label="Start writing" className="h-11 w-11 p-0">
           <ArrowUp className="h-5 w-5" />
@@ -130,7 +130,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
       </div>
 
       {notifications.length > 0 && (
-        <section className="surface-card p-6">
+        <section className="surface-card min-w-0 p-6">
           <h2 className="text-[17px] font-semibold tracking-tight">Reminders</h2>
           <ul className="mt-2 divide-y divide-[var(--border-subtle)]">
             {notifications.map((n) => (
@@ -154,7 +154,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section className="surface-card p-6">
+        <section className="surface-card min-w-0 p-6">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[17px] font-semibold tracking-tight">Recommended</h2>
             <button
@@ -192,7 +192,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
           )}
         </section>
 
-        <section className="surface-card p-6">
+        <section className="surface-card min-w-0 p-6">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[17px] font-semibold tracking-tight">Upcoming</h2>
             <button
@@ -214,7 +214,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
                 <li key={post.id} className="flex items-center justify-between gap-4 py-3.5 last:pb-0">
                   <div className="min-w-0">
                     <div className="truncate text-sm font-medium">{post.topic}</div>
-                    <div className="text-xs text-[var(--text-secondary)]">
+                    <div className="text-xs tabular-nums text-[var(--text-secondary)]">
                       {formatZonedDateTime(post.scheduled_for_utc, post.timezone)} ({post.timezone})
                     </div>
                   </div>
