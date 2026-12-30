@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { AuthScreen } from "./components/AuthScreen";
+import { Button, EmptyState } from "./components/ui";
 import { api, getAuthToken, setAuthToken } from "./lib/api";
 import {
   applyThemePreference,
@@ -143,12 +144,12 @@ export function App() {
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-5 py-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a66c2] text-sm font-bold text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-sm font-semibold text-white">
             in
           </div>
           <div>
-            <div className="text-sm font-bold leading-tight">LinkedIn AI Agent</div>
-            <div className="text-[11px] text-[var(--text-secondary)]">Personal Growth Copilot</div>
+            <div className="text-sm font-semibold leading-tight">LinkedIn AI Agent</div>
+            <div className="text-[12px] text-[var(--text-secondary)]">Personal Growth Copilot</div>
           </div>
         </div>
 
@@ -166,7 +167,7 @@ export function App() {
                 onClick={() => handleNavigate(id)}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
                   active
-                    ? "bg-[#0a66c2] text-white shadow-sm"
+                    ? "bg-accent text-white shadow-sm"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -176,8 +177,8 @@ export function App() {
                 </span>
                 {badge > 0 && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                      active ? "bg-white/20 text-white" : "bg-[#0a66c2]/15 text-[#0a66c2] dark:text-sky-400"
+                    className={`rounded-full px-1.5 py-0.5 text-[12px] font-semibold ${
+                      active ? "bg-white/20 text-white" : "bg-accent/15 text-link"
                     }`}
                   >
                     {badge}
@@ -222,7 +223,7 @@ export function App() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <span className="text-sm font-bold">LinkedIn AI Agent</span>
+            <span className="text-sm font-semibold">LinkedIn AI Agent</span>
           </div>
           <button
             type="button"
@@ -238,7 +239,7 @@ export function App() {
           <div className="fixed inset-0 z-50 flex lg:hidden">
             <div className="w-72 bg-[var(--bg-surface)] p-4 shadow-xl">
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-bold">Navigation</span>
+                <span className="text-sm font-semibold">Navigation</span>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
@@ -255,7 +256,7 @@ export function App() {
                     type="button"
                     onClick={() => handleNavigate(id)}
                     className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium ${
-                      activePage === id ? "bg-[#0a66c2] text-white" : "text-[var(--text-secondary)]"
+                      activePage === id ? "bg-accent text-white" : "text-[var(--text-secondary)]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -263,13 +264,12 @@ export function App() {
                   </button>
                 ))}
               </nav>
-              <button
-                type="button"
+              <Button
                 onClick={handleLogout}
-                className="mt-6 flex w-full items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium"
+                className="mt-6 w-full"
               >
                 <LogOut className="h-4 w-4" /> Sign Out
-              </button>
+              </Button>
             </div>
             <div className="flex-1 bg-black/50" onClick={() => setMobileMenuOpen(false)} />
           </div>
@@ -297,8 +297,8 @@ export function App() {
               role="status"
               className={`mb-4 flex items-center justify-between rounded-xl px-4 py-2.5 text-xs font-medium ${
                 oauthBanner.kind === "ok"
-                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                  : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                  : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
               }`}
             >
               <span>{oauthBanner.text}</span>
@@ -308,9 +308,9 @@ export function App() {
             </div>
           )}
           {!overview && loading ? (
-            <div className="surface-card p-10 text-center text-sm text-[var(--text-secondary)]">
+            <EmptyState>
               Loading your LinkedIn AI Growth workspace...
-            </div>
+            </EmptyState>
           ) : !overview ? null : activePage === "overview" ? (
             <OverviewPage data={overview} onNavigate={handleNavigate} onRefresh={loadOverview} />
           ) : activePage === "create" ? (

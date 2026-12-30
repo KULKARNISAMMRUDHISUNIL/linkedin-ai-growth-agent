@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Sparkles, ShieldCheck } from "lucide-react";
+import { Button } from "./ui";
 import { api, setAuthToken } from "../lib/api";
 
 interface AuthScreenProps {
@@ -39,11 +40,11 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       <div className="grid w-full max-w-4xl gap-6 md:grid-cols-2">
         <div className="surface-card flex flex-col justify-between p-7">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#0a66c2]/12 px-3 py-1 text-xs font-semibold text-[#0a66c2] dark:text-sky-400">
+            <div className="inline-flex items-center gap-2 rounded-full bg-accent/12 px-3 py-1 text-xs font-semibold text-link">
               <Sparkles className="h-3.5 w-3.5" />
               Personal LinkedIn AI Growth Agent
             </div>
-            <h1 className="mt-4 text-2xl font-bold tracking-tight">
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight">
               Your authentic voice, connected directly to your LinkedIn account.
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -116,7 +117,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                   autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3.5 py-2.5 text-sm"
+                  className="field"
                   placeholder="Your full name"
                 />
               </div>
@@ -134,7 +135,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3.5 py-2.5 text-sm"
+                className="field"
                 placeholder="you@domain.com"
               />
             </div>
@@ -152,7 +153,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3.5 py-2.5 text-sm"
+                className="field"
                 placeholder="Minimum 6 characters"
               />
             </div>
@@ -160,19 +161,20 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-600 dark:text-rose-400"
+                className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-400"
               >
                 {error}
               </div>
             )}
 
-            <button
+            <Button
+              variant="primary"
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-[#0a66c2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004182] disabled:opacity-60"
+              className="w-full"
             >
               {loading ? "Please wait..." : mode === "login" ? "Sign In" : "Create Workspace"}
-            </button>
+            </Button>
           </form>
         </div>
       </div>

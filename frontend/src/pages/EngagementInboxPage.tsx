@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { ModalDialog } from "../components/ModalDialog";
+import { Button, EmptyState, Notice, PageHeader } from "../components/ui";
 import { api, formatZonedDateTime } from "../lib/api";
 
 interface QueueItem {
@@ -126,31 +127,27 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Engagement Inbox</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Review personalized replies for mentions, frequent connections, and industry posts. Never copies or repeats generic praise.
-          </p>
-        </div>
-        <button
-          type="button"
+      <PageHeader
+        title="Engagement Inbox"
+        subtitle="Review personalized replies for mentions, frequent connections, and industry posts. Never copies or repeats generic praise."
+      >
+        <Button
+          variant="primary"
           onClick={() => setAddModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#004182]"
         >
           <Plus className="h-4 w-4" /> Analyze Post & Draft Reply
-        </button>
-      </div>
+        </Button>
+      </PageHeader>
 
       {statusMsg && (
-        <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+        <Notice kind="ok">
           {statusMsg}
-        </div>
+        </Notice>
       )}
       {errorMsg && (
-        <div role="alert" className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+        <Notice kind="error">
           {errorMsg}
-        </div>
+        </Notice>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -169,7 +166,7 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
             onClick={() => setFilter(k)}
             className={`rounded-xl px-3.5 py-2 text-xs font-semibold ${
               filter === k
-                ? "bg-[#0a66c2] text-white"
+                ? "bg-accent text-white"
                 : "border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
             }`}
           >
@@ -186,7 +183,7 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
                 <span className="font-semibold">
                   {h.person_name} · <span className="capitalize">{h.category.replace("_", " ")}</span>
                 </span>
-                <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px]">
+                <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[12px]">
                   {h.execution_mode} · {formatZonedDateTime(h.executed_at, defaultTimezone)}
                 </span>
               </div>
@@ -195,39 +192,39 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
           ))}
         </div>
       ) : visibleItems.length === 0 ? (
-        <div className="surface-card p-8 text-center text-sm text-[var(--text-secondary)]">
+        <EmptyState>
           No pending engagement items in this category.
-        </div>
+        </EmptyState>
       ) : (
         <div className="space-y-4">
           {visibleItems.map((item) => {
             const currentComment = draftComments[item.id] ?? item.edited_comment ?? item.ai_comment;
             const isEditing = editingId === item.id;
             return (
-              <article key={item.id} className="surface-card space-y-3 p-5">
+              <article key={item.id} className="surface-card space-y-4 p-6">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold">{item.person_name}</span>
+                      <span className="text-sm font-semibold">{item.person_name}</span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                           item.category === "mention"
                             ? "bg-purple-500/15 text-purple-600 dark:text-purple-400"
                             : item.category === "frequent_connection"
                             ? "bg-sky-500/15 text-sky-600 dark:text-sky-400"
-                            : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                         }`}
                       >
                         {badgeForCategory(item.category)}
                       </span>
                       {item.risk_level === "high" && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[12px] font-semibold text-rose-700 dark:text-rose-400">
                           <ShieldAlert className="h-3 w-3" /> Sensitive Topic — Manual Review Required
                         </span>
                       )}
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">{item.person_headline}</div>
-                    <div className="mt-1 text-xs font-medium text-[#0a66c2] dark:text-sky-400">
+                    <div className="mt-1 text-xs font-medium text-link">
                       Why selected: {item.selection_reason}
                     </div>
                   </div>
@@ -243,7 +240,7 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
                   )}
                 </div>
 
-                <blockquote className="subtle-panel border-l-4 border-l-[#0a66c2] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <blockquote className="subtle-panel border-l-4 border-l-accent p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                   {item.original_post_content}
                 </blockquote>
 
@@ -265,7 +262,7 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
                       onChange={(e) =>
                         setDraftComments((prev) => ({ ...prev, [item.id]: e.target.value }))
                       }
-                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-3 text-sm"
+                      className="field"
                     />
                   ) : (
                     <p className="rounded-xl border border-[var(--border-subtle)] p-3 text-sm">
@@ -275,37 +272,35 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
                     onClick={() => setEditingId(isEditing ? null : item.id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
                   >
                     <Edit3 className="h-3.5 w-3.5" /> {isEditing ? "Done Editing" : "Edit"}
-                  </button>
+                  </Button>
                   {item.status === "manual_ready" ? (
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleApprove(item, true)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                     >
                       <Check className="h-3.5 w-3.5" /> Mark Posted on LinkedIn
-                    </button>
+                    </Button>
                   ) : (
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
                       onClick={() => handleApprove(item, false)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#0a66c2] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#004182]"
                     >
                       <Check className="h-3.5 w-3.5" /> Approve
-                    </button>
+                    </Button>
                   )}
-                  <button
-                    type="button"
+                  <Button
+                    size="sm"
                     onClick={() => handleIgnore(item.id)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
                   >
                     <XCircle className="h-3.5 w-3.5" /> Ignore
-                  </button>
+                  </Button>
                 </div>
               </article>
             );
@@ -325,7 +320,7 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
               id="opp-cat"
               value={newCat}
               onChange={(e) => setNewCat(e.target.value as typeof newCat)}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
+              className="field"
             >
               <option value="mention">Post Mentioning You</option>
               <option value="frequent_connection">Frequent Connection</option>
@@ -335,24 +330,24 @@ export function EngagementInboxPage({ defaultTimezone }: { defaultTimezone: stri
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="opp-person" className="mb-1 block text-xs font-medium">Author Name</label>
-              <input id="opp-person" required value={newPerson} onChange={(e) => setNewPerson(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+              <input id="opp-person" required value={newPerson} onChange={(e) => setNewPerson(e.target.value)} className="field" />
             </div>
             <div>
               <label htmlFor="opp-headline" className="mb-1 block text-xs font-medium">Headline</label>
-              <input id="opp-headline" value={newHeadline} onChange={(e) => setNewHeadline(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+              <input id="opp-headline" value={newHeadline} onChange={(e) => setNewHeadline(e.target.value)} className="field" />
             </div>
           </div>
           <div>
             <label htmlFor="opp-url" className="mb-1 block text-xs font-medium">Post URL (optional)</label>
-            <input id="opp-url" type="url" value={newPostUrl} onChange={(e) => setNewPostUrl(e.target.value)} placeholder="https://www.linkedin.com/feed/update/..." className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+            <input id="opp-url" type="url" value={newPostUrl} onChange={(e) => setNewPostUrl(e.target.value)} placeholder="https://www.linkedin.com/feed/update/..." className="field" />
           </div>
           <div>
             <label htmlFor="opp-content" className="mb-1 block text-xs font-medium">Post Content</label>
-            <textarea id="opp-content" rows={4} required value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-3 text-sm" />
+            <textarea id="opp-content" rows={4} required value={newPostContent} onChange={(e) => setNewPostContent(e.target.value)} className="field" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setAddModalOpen(false)} className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs">Cancel</button>
-            <button type="submit" className="rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white">Generate Reply</button>
+            <Button onClick={() => setAddModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit">Generate Reply</Button>
           </div>
         </form>
       </ModalDialog>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { AlertOctagon, CheckCircle2, KeyRound, Link2, Shield, Trash2, Unplug } from "lucide-react";
+import { AlertOctagon, Trash2, Unplug } from "lucide-react";
+import { Button, Notice, PageHeader, SegmentedControl } from "../components/ui";
 import { api, setAuthToken } from "../lib/api";
 import { ThemePreference } from "../lib/theme";
 import { CapabilityEntry } from "../types";
@@ -133,52 +134,44 @@ export function SettingsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Automation Settings &amp; LinkedIn OAuth</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Configure your LinkedIn Developer App credentials, Gemini API key, engagement autonomy, and emergency stop.
-        </p>
-      </div>
+      <PageHeader title="Settings" subtitle="Connections, automation rules, and safety controls." />
 
       {msg && (
-        <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+        <Notice kind="ok">
           {msg}
-        </div>
+        </Notice>
       )}
       {errMsg && (
-        <div role="alert" className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+        <Notice kind="error">
           {errMsg}
-        </div>
+        </Notice>
       )}
 
       {/* Global Emergency Stop */}
-      <section className={`surface-card flex flex-col gap-3 border-2 p-5 sm:flex-row sm:items-center sm:justify-between ${settings.global_emergency_stop ? "border-rose-500 bg-rose-500/5" : "border-[var(--border-subtle)]"}`}>
+      <section className="surface-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
-          <AlertOctagon className={`mt-0.5 h-6 w-6 shrink-0 ${settings.global_emergency_stop ? "text-rose-500" : "text-amber-500"}`} />
+          <AlertOctagon className={`mt-0.5 h-6 w-6 shrink-0 ${settings.global_emergency_stop ? "text-rose-500" : "text-[var(--text-secondary)]"}`} />
           <div>
-            <h2 className="text-base font-bold">Global Emergency Stop</h2>
+            <h2 className="text-[17px] font-semibold tracking-tight">Global Emergency Stop</h2>
             <p className="text-xs text-[var(--text-secondary)]">
               Immediately halts all scheduled post publishing and engagement approvals/executions across the backend worker.
             </p>
           </div>
         </div>
-        <button
-          type="button"
+        <Button
+          variant={settings.global_emergency_stop ? "primary" : "danger"}
           onClick={handleEmergencyStop}
-          className={`shrink-0 rounded-xl px-4 py-2.5 text-xs font-bold text-white ${
-            settings.global_emergency_stop ? "bg-emerald-600 hover:bg-emerald-700" : "bg-rose-600 hover:bg-rose-700"
-          }`}
         >
           {settings.global_emergency_stop ? "Resume Automation" : "Pause All Automation"}
-        </button>
+        </Button>
       </section>
 
       {/* LinkedIn App & Gemini Credentials Setup */}
-      <form onSubmit={handleSaveIntegrations} className="surface-card space-y-4 p-5">
+      <form onSubmit={handleSaveIntegrations} className="surface-card space-y-5 p-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <KeyRound className="h-4 w-4 text-[#0a66c2]" /> LinkedIn Developer App &amp; Gemini API Configuration
+            <h2 className="text-[17px] font-semibold tracking-tight">
+              API credentials
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
               LinkedIn OAuth: <strong>{integrations.linkedin_configured ? `Configured (${integrations.linkedin_client_id_masked})` : "Not configured"}</strong> ·
@@ -190,29 +183,28 @@ export function SettingsPage({
         <div className="subtle-panel space-y-2 p-3.5 text-xs text-[var(--text-secondary)]">
           <div>
             In the{" "}
-            <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noreferrer" className="font-semibold text-[#0a66c2] underline">
+            <a href="https://www.linkedin.com/developers/apps" target="_blank" rel="noreferrer" className="font-semibold text-link underline">
               LinkedIn Developer Portal
             </a>
             , add products <strong>Sign In with LinkedIn using OpenID Connect</strong> and <strong>Share on LinkedIn</strong>, then under <strong>Auth &rarr; Authorized redirect URLs for your app</strong>, register this exact URL (no trailing slash):
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--text-primary)] border border-[var(--border-subtle)]">
+            <code className="rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-[12px] break-all text-[var(--text-primary)]">
               {redirectUri}
             </code>
-            <button
-              type="button"
+            <Button
+              size="sm"
               onClick={async () => {
                 await navigator.clipboard.writeText(redirectUri);
                 setMsg(`Copied redirect URL: ${redirectUri}`);
               }}
-              className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--bg-surface)]"
             >
               Copy URL
-            </button>
+            </Button>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid items-end gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="li-cid" className="mb-1 block text-xs font-medium">LinkedIn Client ID</label>
             <input
@@ -221,7 +213,7 @@ export function SettingsPage({
               value={clientId}
               onChange={(e) => setClientId(e.target.value)}
               placeholder={integrations.linkedin_configured ? "Leave blank to keep existing" : "Enter LinkedIn Client ID"}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+              className="field"
             />
           </div>
           <div>
@@ -232,7 +224,7 @@ export function SettingsPage({
               value={clientSecret}
               onChange={(e) => setClientSecret(e.target.value)}
               placeholder={integrations.linkedin_configured ? "Leave blank to keep existing" : "Enter LinkedIn Client Secret"}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+              className="field"
             />
           </div>
           <div>
@@ -242,7 +234,7 @@ export function SettingsPage({
               type="url"
               value={redirectUri}
               onChange={(e) => setRedirectUri(e.target.value)}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+              className="field"
             />
           </div>
           <div>
@@ -253,7 +245,7 @@ export function SettingsPage({
               value={scopes}
               onChange={(e) => setScopes(e.target.value)}
               placeholder="openid profile email w_member_social"
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+              className="field"
             />
           </div>
           <div>
@@ -264,46 +256,44 @@ export function SettingsPage({
               value={geminiKey}
               onChange={(e) => setGeminiKey(e.target.value)}
               placeholder={integrations.gemini_configured ? "Leave blank to keep existing" : "AIza..."}
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+              className="field"
             />
           </div>
         </div>
 
-        <button type="submit" className="rounded-xl bg-[var(--text-primary)] px-4 py-2 text-xs font-semibold text-[var(--bg-canvas)] hover:opacity-90">
+        <Button variant="primary" type="submit">
           Save Integration Credentials
-        </button>
+        </Button>
       </form>
 
       {/* LinkedIn Integration & Capability Layer */}
       {liStatus && (
-        <section className="surface-card space-y-4 p-5">
+        <section className="surface-card space-y-5 p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <Link2 className="h-4 w-4 text-[#0a66c2]" /> LinkedIn Connection &amp; Capability Matrix
+              <h2 className="text-[17px] font-semibold tracking-tight">
+                LinkedIn connection
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Status: <strong className="uppercase">{liStatus.account.connection_mode}</strong>
+                Status: <strong className="capitalize">{liStatus.account.connection_mode}</strong>
                 {liStatus.account.display_name && ` · ${liStatus.account.display_name}`}
                 {liStatus.account.scopes?.length > 0 && ` · Scopes: ${liStatus.account.scopes.join(", ")}`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button
+                variant="primary"
                 onClick={handleConnectOAuth}
-                className="rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004182]"
               >
                 {liStatus.account.connection_mode === "oauth" ? "Reconnect LinkedIn OAuth" : "Connect with LinkedIn (OAuth 2.0)"}
-              </button>
+              </Button>
               {liStatus.account.connection_mode !== "disconnected" && (
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
                   onClick={handleDisconnect}
-                  className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 px-3 py-2 text-xs text-rose-600 dark:text-rose-400"
                 >
                   <Unplug className="h-3.5 w-3.5" /> Disconnect
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -314,9 +304,9 @@ export function SettingsPage({
                 <div className="flex items-center justify-between">
                   <span className="font-semibold capitalize">{key.replace(/_/g, " ")}</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                    className={`rounded-full px-2 py-0.5 text-[12px] font-medium capitalize ${
                       cap.status === "available"
-                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                         : "bg-slate-500/15 text-[var(--text-secondary)]"
                     }`}
                   >
@@ -331,9 +321,9 @@ export function SettingsPage({
       )}
 
       {/* Engagement Mode & Rules */}
-      <form onSubmit={handleSave} className="surface-card space-y-4 p-5">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Shield className="h-4 w-4 text-[#0a66c2]" /> Engagement &amp; Reminder Rules
+      <form onSubmit={handleSave} className="surface-card space-y-5 p-6">
+        <h2 className="text-[17px] font-semibold tracking-tight">
+          Engagement and reminders
         </h2>
 
         <fieldset className="space-y-2">
@@ -344,7 +334,7 @@ export function SettingsPage({
               ["approval", "Approval Mode (Default)", "Queues comments until you explicitly approve."],
               ["limited_auto", "Limited Auto Mode", "Auto-handles strictly low-risk cases within rate caps."],
             ].map(([val, title, desc]) => (
-              <label key={val} className={`cursor-pointer rounded-xl border p-3 text-xs ${settings.engagement_mode === val ? "border-[#0a66c2] bg-[#0a66c2]/8" : "border-[var(--border-subtle)]"}`}>
+              <label key={val} className={`cursor-pointer rounded-xl border p-3 text-xs ${settings.engagement_mode === val ? "border-accent bg-accent/8" : "border-[var(--border-subtle)]"}`}>
                 <div className="flex items-center gap-2 font-semibold">
                   <input
                     type="radio"
@@ -361,10 +351,10 @@ export function SettingsPage({
           </div>
         </fieldset>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label htmlFor="set-tz" className="mb-1 block text-xs font-medium">Default Timezone</label>
-            <select id="set-tz" value={settings.default_timezone} onChange={(e) => setSettings({ ...settings, default_timezone: e.target.value })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs">
+            <select id="set-tz" value={settings.default_timezone} onChange={(e) => setSettings({ ...settings, default_timezone: e.target.value })} className="field">
               <option value="Asia/Kolkata">Asia/Kolkata</option>
               <option value="UTC">UTC</option>
               <option value="America/New_York">America/New_York</option>
@@ -373,52 +363,43 @@ export function SettingsPage({
           </div>
           <div>
             <label htmlFor="set-inact" className="mb-1 block text-xs font-medium">Inactivity Alert (Days)</label>
-            <input id="set-inact" type="number" min={1} max={90} value={settings.inactivity_threshold_days} onChange={(e) => setSettings({ ...settings, inactivity_threshold_days: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs" />
+            <input id="set-inact" type="number" min={1} max={90} value={settings.inactivity_threshold_days} onChange={(e) => setSettings({ ...settings, inactivity_threshold_days: Number(e.target.value) })} className="field" />
           </div>
           <div>
             <label htmlFor="set-maxc" className="mb-1 block text-xs font-medium">Max Daily Comments</label>
-            <input id="set-maxc" type="number" min={1} max={50} value={settings.max_daily_comments} onChange={(e) => setSettings({ ...settings, max_daily_comments: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs" />
+            <input id="set-maxc" type="number" min={1} max={50} value={settings.max_daily_comments} onChange={(e) => setSettings({ ...settings, max_daily_comments: Number(e.target.value) })} className="field" />
           </div>
           <div>
             <label htmlFor="set-cool" className="mb-1 block text-xs font-medium">Comment Cooldown (Min)</label>
-            <input id="set-cool" type="number" min={1} max={240} value={settings.comment_cooldown_minutes} onChange={(e) => setSettings({ ...settings, comment_cooldown_minutes: Number(e.target.value) })} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs" />
+            <input id="set-cool" type="number" min={1} max={240} value={settings.comment_cooldown_minutes} onChange={(e) => setSettings({ ...settings, comment_cooldown_minutes: Number(e.target.value) })} className="field" />
           </div>
         </div>
 
-        <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004182]">
-          <CheckCircle2 className="h-3.5 w-3.5" /> Save Settings
-        </button>
+        <Button variant="primary" type="submit">
+          Save Settings
+        </Button>
       </form>
 
       {/* Theme Appearance */}
-      <section className="surface-card space-y-3 p-5">
-        <h2 className="text-sm font-semibold">Appearance (Color Scheme)</h2>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["system", "System Default"],
-              ["light", "Light"],
-              ["dark", "Dark"],
-            ] as const
-          ).map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => onChangeTheme(val)}
-              className={`rounded-xl border px-3.5 py-2 text-xs font-medium ${
-                themePref === val ? "border-[#0a66c2] bg-[#0a66c2]/12 text-[#0a66c2] dark:text-sky-400" : "border-[var(--border-subtle)]"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+      <section className="surface-card space-y-4 p-6">
+        <h2 className="text-[17px] font-semibold tracking-tight">Appearance</h2>
+        <SegmentedControl
+          label="Color scheme"
+          className="max-w-sm"
+          value={themePref}
+          onChange={onChangeTheme}
+          options={[
+            { value: "system", label: "System" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
+          ]}
+        />
       </section>
 
       {/* Audit Logs + Account Deletion */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
-          <h2 className="mb-3 text-sm font-semibold">Recent Security &amp; Action Audit Log</h2>
+        <section className="surface-card p-6">
+          <h2 className="mb-3 text-[17px] font-semibold tracking-tight">Recent activity</h2>
           <div className="max-h-56 space-y-1.5 overflow-y-auto text-xs">
             {auditLogs.map((l) => (
               <div key={l.id} className="flex items-center justify-between border-b border-[var(--border-subtle)] py-1.5">
@@ -429,38 +410,35 @@ export function SettingsPage({
           </div>
         </section>
 
-        <section className="surface-card flex flex-col justify-between p-5">
+        <section className="surface-card flex flex-col justify-between p-6">
           <div>
-            <h2 className="text-sm font-semibold text-rose-600 dark:text-rose-400">Danger Zone: User Data Deletion</h2>
+            <h2 className="text-[17px] font-semibold tracking-tight">Delete account</h2>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Permanently erase your account, encrypted LinkedIn tokens, Knowledge Base, personality model, and drafts.
             </p>
           </div>
           <div className="mt-4">
             {!confirmDelete ? (
-              <button
-                type="button"
+              <Button
+                variant="danger"
                 onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete My Data &amp; Account
-              </button>
+              </Button>
             ) : (
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs"
                 >
                   Cancel
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="danger"
                   onClick={handleDeleteAccount}
-                  className="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white"
+                  className="bg-rose-600 text-white hover:bg-rose-700 dark:text-white"
                 >
                   Confirm Permanent Deletion
-                </button>
+                </Button>
               </div>
             )}
           </div>

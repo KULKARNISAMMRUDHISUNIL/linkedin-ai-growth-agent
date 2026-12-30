@@ -15,6 +15,7 @@ import {
   Upload,
   Users,
 } from "lucide-react";
+import { Button, Notice, PageHeader } from "../components/ui";
 import { api, formatZonedDateTime } from "../lib/api";
 import { NavPage, OverviewData } from "../types";
 
@@ -53,24 +54,18 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Welcome back, {data.user.full_name.split(" ")[0]}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            What would you like to talk about today? Your personal growth assistant is ready.
-          </p>
-        </div>
-        <button
-          type="button"
+      <PageHeader
+        title={<>Welcome back, {data.user.full_name.split(" ")[0]}</>}
+        subtitle="What would you like to talk about today? Your personal growth assistant is ready."
+      >
+        <Button
+          variant="primary"
           onClick={() => onNavigate("create")}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0a66c2] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004182]"
         >
           <PenSquare className="h-4 w-4" />
           Create a Post
-        </button>
-      </div>
+        </Button>
+      </PageHeader>
 
       {/* LinkedIn Connection Banner */}
       <div className="surface-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -78,8 +73,8 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
           <div
             className={`flex h-10 w-10 items-center justify-center rounded-xl ${
               isConnected
-                ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
-                : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
             }`}
           >
             {isConnected ? <CheckCircle2 className="h-5 w-5" /> : <Link2 className="h-5 w-5" />}
@@ -100,35 +95,30 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
         </div>
         <div className="flex flex-wrap gap-2">
           {!isConnected && (
-            <button
-              type="button"
+            <Button
+              variant="primary"
               onClick={handleQuickConnect}
-              className="rounded-xl bg-[#0a66c2] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#004182]"
             >
               Connect LinkedIn
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
             onClick={() => onNavigate("personality")}
-            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)]"
           >
             <Upload className="h-3.5 w-3.5" /> Import LinkedIn Export
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={() => onNavigate("settings")}
-            className="rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium hover:bg-[var(--bg-subtle)]"
           >
             App & API Settings
-          </button>
+          </Button>
         </div>
       </div>
 
       {connectErr && (
-        <div role="alert" className="rounded-xl bg-rose-500/10 px-4 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+        <Notice kind="error">
           {connectErr}
-        </div>
+        </Notice>
       )}
 
       {/* KPI Grid */}
@@ -136,9 +126,9 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
         <div className="surface-card p-4">
           <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
             <span>Total Posts Published</span>
-            <Sparkles className="h-4 w-4 text-[#0a66c2]" />
+            <Sparkles className="h-4 w-4 text-link" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{kpis.total_posts_published}</div>
+          <div className="mt-2 text-2xl font-semibold">{kpis.total_posts_published}</div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
             {kpis.upcoming_scheduled_count} upcoming scheduled
           </div>
@@ -149,7 +139,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
             <span>Pending Engagement</span>
             <MessageSquare className="h-4 w-4 text-indigo-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold">
+          <div className="mt-2 text-2xl font-semibold">
             {kpis.pending_replies + kpis.pending_comments}
           </div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -162,7 +152,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
             <span>Recent Impressions</span>
             <TrendingUp className="h-4 w-4 text-emerald-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold">
+          <div className="mt-2 text-2xl font-semibold">
             {kpis.recent_impressions.toLocaleString()}
           </div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -176,9 +166,9 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
             <Users className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold">{kpis.followers_count.toLocaleString()}</span>
+            <span className="text-2xl font-semibold">{kpis.followers_count.toLocaleString()}</span>
             {kpis.follower_growth !== 0 && (
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
                 {kpis.follower_growth > 0 ? `+${kpis.follower_growth}` : kpis.follower_growth}
               </span>
             )}
@@ -197,9 +187,8 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
 
       {/* Notifications */}
       {notifications.length > 0 && (
-        <section className="surface-card p-5">
-          <h2 className="flex items-center gap-2 text-base font-semibold">
-            <Bell className="h-4 w-4 text-amber-500" />
+        <section className="surface-card p-6">
+          <h2 className="text-[17px] font-semibold tracking-tight">
             Smart Reminders & Growth Alerts
           </h2>
           <div className="mt-3 space-y-2.5">
@@ -216,20 +205,19 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => onNavigate(n.action_url.includes("ideas") ? "ideas" : "create")}
-                    className="rounded-lg bg-[#0a66c2] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#004182]"
                   >
                     Take Action
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
+                    size="sm"
                     onClick={() => markRead(n.id)}
-                    className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs hover:bg-[var(--bg-surface)]"
                   >
                     Dismiss
-                  </button>
+                  </Button>
                 </div>
               </div>
             ))}
@@ -238,16 +226,15 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
+        <section className="surface-card p-6">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Lightbulb className="h-4 w-4 text-[#0a66c2]" />
+            <h2 className="text-[17px] font-semibold tracking-tight">
               AI Recommendations & Next Post Ideas
             </h2>
             <button
               type="button"
               onClick={() => onNavigate("ideas")}
-              className="text-xs font-medium text-[#0a66c2] hover:underline"
+              className="text-xs font-medium text-link hover:underline"
             >
               All ideas
             </button>
@@ -277,13 +264,12 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
                         Hook: {idea.suggested_hook}
                       </div>
                     </div>
-                    <button
-                      type="button"
+                    <Button
+                      size="sm"
                       onClick={() => onNavigate("create", idea.topic)}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)]"
                     >
                       Draft <ArrowUpRight className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -291,16 +277,15 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
           )}
         </section>
 
-        <section className="surface-card p-5">
+        <section className="surface-card p-6">
           <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <CalendarClock className="h-4 w-4 text-emerald-500" />
+            <h2 className="text-[17px] font-semibold tracking-tight">
               Upcoming Scheduled Posts
             </h2>
             <button
               type="button"
               onClick={() => onNavigate("calendar")}
-              className="text-xs font-medium text-[#0a66c2] hover:underline"
+              className="text-xs font-medium text-link hover:underline"
             >
               Open calendar
             </button>
@@ -322,7 +307,7 @@ export function OverviewPage({ data, onNavigate, onRefresh }: OverviewPageProps)
                       {formatZonedDateTime(post.scheduled_for_utc, post.timezone)} ({post.timezone})
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-[#0a66c2]/12 px-2.5 py-0.5 text-[11px] font-medium capitalize text-[#0a66c2] dark:text-sky-400">
+                  <span className="shrink-0 rounded-full bg-accent/12 px-2.5 py-0.5 text-[12px] font-medium capitalize text-link">
                     {post.status.replace("_", " ")}
                   </span>
                 </div>

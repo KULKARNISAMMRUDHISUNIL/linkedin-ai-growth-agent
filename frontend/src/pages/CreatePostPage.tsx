@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { LinkedInPreview } from "../components/LinkedInPreview";
+import { Button, Notice, PageHeader } from "../components/ui";
 import { api } from "../lib/api";
 import { PostApproach } from "../types";
 
@@ -225,17 +226,12 @@ export function CreatePostPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Create Post</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          What would you like to talk about today? Your AI voice profile and Knowledge Base guide every draft.
-        </p>
-      </div>
+      <PageHeader title="Create Post" subtitle="What would you like to talk about today? Your AI voice profile and Knowledge Base guide every draft." />
 
       <div className="grid gap-6 xl:grid-cols-12">
         {/* Left column: Prompt + Photo + AI Approaches + Editor */}
         <div className="space-y-5 xl:col-span-7">
-          <form onSubmit={handleGenerate} className="surface-card space-y-4 p-5">
+          <form onSubmit={handleGenerate} className="surface-card space-y-5 p-6">
             <div>
               <label htmlFor="post-topic" className="mb-1.5 block text-sm font-semibold">
                 What would you like to talk about today?
@@ -252,7 +248,7 @@ export function CreatePostPage({
                   }
                 }}
                 placeholder="e.g., Built a latency monitor for our robotics prototype..."
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3.5 py-2.5 text-sm"
+                className="field"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {QUICK_PROMPTS.map((qp) => (
@@ -278,7 +274,7 @@ export function CreatePostPage({
                 value={contextNotes}
                 onChange={(e) => setContextNotes(e.target.value)}
                 placeholder="Share what actually happened, specific numbers, collaborators, or the lesson you walked away with..."
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3.5 py-2 text-sm"
+                className="field"
               />
             </div>
 
@@ -316,14 +312,15 @@ export function CreatePostPage({
               )}
             </div>
 
-            <button
+            <Button
+              variant="primary"
               type="submit"
               disabled={generating}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a66c2] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#004182] disabled:opacity-60"
+              className="w-full"
             >
               {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               {generating ? "Analyzing voice, KB & photos..." : "Generate 3 Personalized Approaches"}
-            </button>
+            </Button>
           </form>
 
           {/* Vision AI observations & Follow-up prompts */}
@@ -360,7 +357,7 @@ export function CreatePostPage({
           )}
 
           {/* 3 Approaches + Editor */}
-          <div className="surface-card space-y-4 p-5">
+          <div className="surface-card space-y-5 p-6">
             {approaches.length > 0 && (
               <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--bg-subtle)] p-1">
                 {approaches.map((a) => (
@@ -395,51 +392,46 @@ export function CreatePostPage({
                 value={editedContent}
                 onChange={(e) => setEditedContent(e.target.value)}
                 placeholder="Generate an approach above or write directly..."
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-3.5 text-sm leading-relaxed"
+                className="field leading-relaxed"
               />
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button
+                size="sm"
                 disabled={refining || !editedContent}
                 onClick={() => handleRefine("regenerate")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> Regenerate
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="sm"
                 disabled={refining || !editedContent}
                 onClick={() => handleRefine("shorten")}
-                className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 Shorten
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="sm"
                 disabled={refining || !editedContent}
                 onClick={() => handleRefine("expand")}
-                className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 Expand
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="sm"
                 disabled={refining || !editedContent}
                 onClick={() => handleRefine("tone_shift", "technical")}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 <Wand2 className="h-3.5 w-3.5" /> More Technical
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="sm"
                 disabled={refining || !editedContent}
                 onClick={() => handleRefine("tone_shift", "reflective")}
-                className="rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)] disabled:opacity-50"
               >
                 More Reflective
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -454,8 +446,8 @@ export function CreatePostPage({
             isConnected={isConnected}
           />
 
-          <div className="surface-card space-y-4 p-5">
-            <h2 className="text-base font-semibold">Schedule & Publish</h2>
+          <div className="surface-card space-y-5 p-6">
+            <h2 className="text-[17px] font-semibold tracking-tight">Schedule & Publish</h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
@@ -467,7 +459,7 @@ export function CreatePostPage({
                   type="datetime-local"
                   value={scheduleDateTime}
                   onChange={(e) => setScheduleDateTime(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+                  className="field"
                 />
               </div>
               <div>
@@ -478,7 +470,7 @@ export function CreatePostPage({
                   id="sched-tz"
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
+                  className="field"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                   <option value="UTC">UTC</option>
@@ -500,42 +492,41 @@ export function CreatePostPage({
             </label>
 
             {errorMsg && (
-              <div role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
+              <Notice kind="error">
                 {errorMsg}
-              </div>
+              </Notice>
             )}
             {statusMsg && (
-              <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-400">
+              <Notice kind="ok">
                 {statusMsg}
-              </div>
+              </Notice>
             )}
 
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
+              <Button
                 disabled={submitting || !editedContent}
                 onClick={handleSaveDraft}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2.5 text-xs font-semibold hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+                className="flex-1"
               >
                 <Save className="h-3.5 w-3.5" /> Save Draft
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
                 disabled={submitting || !editedContent}
                 onClick={handleSchedule}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--text-primary)] px-3 py-2.5 text-xs font-semibold text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50"
+                className="flex-1"
               >
                 <CalendarPlus className="h-3.5 w-3.5" /> Schedule
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
                 disabled={submitting || !editedContent}
                 onClick={handlePublishNow}
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#004182] disabled:opacity-50"
+                className="w-full"
               >
                 <Send className="h-3.5 w-3.5" />
                 Publish to LinkedIn Now
-              </button>
+              </Button>
             </div>
           </div>
         </div>

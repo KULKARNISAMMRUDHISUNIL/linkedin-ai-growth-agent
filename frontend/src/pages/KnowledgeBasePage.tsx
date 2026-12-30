@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { BookMarked, Edit3, Plus, Trash2 } from "lucide-react";
+import { Edit3, Plus, Trash2 } from "lucide-react";
 import { ModalDialog } from "../components/ModalDialog";
+import { Button, EmptyState, PageHeader } from "../components/ui";
 import { api } from "../lib/api";
 
 interface KBEntry {
@@ -98,32 +99,30 @@ export function KnowledgeBasePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Personal Knowledge Base</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Verified ground truth of your projects, internships, awards, and milestones. The AI relies on this instead of fabricating details.
-          </p>
-        </div>
-        <button
-          type="button"
+      <PageHeader
+        title="Knowledge Base"
+        subtitle="Verified facts about your work. The AI relies on these instead of guessing."
+      >
+        <Button
+          variant="primary"
           onClick={openNew}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a66c2] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#004182]"
         >
-          <Plus className="h-4 w-4" /> Add Milestone / Project
-        </button>
-      </div>
+          <Plus className="h-4 w-4" /> Add Entry
+        </Button>
+      </PageHeader>
+
+      {entries.length === 0 && (
+        <EmptyState>Nothing here yet. Add a project, award, or milestone the AI can draw on.</EmptyState>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         {entries.map((k) => (
-          <article key={k.id} className="surface-card flex flex-col justify-between p-5">
+          <article key={k.id} className="surface-card flex flex-col justify-between p-6">
             <div>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0a66c2]/12 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-[#0a66c2] dark:text-sky-400">
-                    <BookMarked className="h-3 w-3" /> {k.entry_type}
-                  </span>
-                  <h2 className="mt-2 text-base font-bold">{k.title}</h2>
+                  <span className="text-xs capitalize text-[var(--text-secondary)]">{k.entry_type}</span>
+                  <h2 className="mt-0.5 text-[17px] font-semibold tracking-tight">{k.title}</h2>
                   <div className="text-xs text-[var(--text-secondary)]">
                     {k.organization} {k.date_range ? `· ${k.date_range}` : ""}
                   </div>
@@ -141,7 +140,7 @@ export function KnowledgeBasePage() {
                     type="button"
                     onClick={() => handleDelete(k.id)}
                     aria-label={`Delete ${k.title}`}
-                    className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
+                    className="rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-rose-500/10 hover:text-rose-600"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -156,7 +155,7 @@ export function KnowledgeBasePage() {
             {k.tags?.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-3">
                 {k.tags.map((t) => (
-                  <span key={t} className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px]">
+                  <span key={t} className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[12px]">
                     {t}
                   </span>
                 ))}
@@ -171,7 +170,7 @@ export function KnowledgeBasePage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="kb-type" className="mb-1 block text-xs font-medium">Category</label>
-              <select id="kb-type" value={entryType} onChange={(e) => setEntryType(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm capitalize">
+              <select id="kb-type" value={entryType} onChange={(e) => setEntryType(e.target.value)} className="field capitalize">
                 {ENTRY_TYPES.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
@@ -179,32 +178,32 @@ export function KnowledgeBasePage() {
             </div>
             <div>
               <label htmlFor="kb-date" className="mb-1 block text-xs font-medium">Date / Range</label>
-              <input id="kb-date" value={dateRange} onChange={(e) => setDateRange(e.target.value)} placeholder="e.g., Oct 2026" className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+              <input id="kb-date" value={dateRange} onChange={(e) => setDateRange(e.target.value)} placeholder="e.g., Oct 2026" className="field" />
             </div>
           </div>
           <div>
             <label htmlFor="kb-title" className="mb-1 block text-xs font-medium">Title</label>
-            <input id="kb-title" required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+            <input id="kb-title" required value={title} onChange={(e) => setTitle(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="kb-org" className="mb-1 block text-xs font-medium">Organization / Event</label>
-            <input id="kb-org" value={organization} onChange={(e) => setOrganization(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+            <input id="kb-org" value={organization} onChange={(e) => setOrganization(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="kb-desc" className="mb-1 block text-xs font-medium">Verified Description</label>
-            <textarea id="kb-desc" rows={3} required value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent p-2.5 text-sm" />
+            <textarea id="kb-desc" rows={3} required value={description} onChange={(e) => setDescription(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="kb-out" className="mb-1 block text-xs font-medium">Measured Outcomes / Learnings</label>
-            <input id="kb-out" value={outcomes} onChange={(e) => setOutcomes(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+            <input id="kb-out" value={outcomes} onChange={(e) => setOutcomes(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="kb-tags" className="mb-1 block text-xs font-medium">Tags (comma-separated)</label>
-            <input id="kb-tags" value={tags} onChange={(e) => setTags(e.target.value)} className="w-full rounded-xl border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm" />
+            <input id="kb-tags" value={tags} onChange={(e) => setTags(e.target.value)} className="field" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs">Cancel</button>
-            <button type="submit" className="rounded-xl bg-[#0a66c2] px-4 py-2 text-xs font-semibold text-white">Save Entry</button>
+            <Button onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="primary" type="submit">Save Entry</Button>
           </div>
         </form>
       </ModalDialog>

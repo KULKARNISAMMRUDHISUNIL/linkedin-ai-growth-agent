@@ -56,7 +56,7 @@ export function LinkedInPreview({
             <div className="truncate text-xs text-[var(--text-secondary)]">
               {authorHeadline || "LinkedIn Profile"}
             </div>
-            <div className="mt-0.5 flex items-center gap-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="mt-0.5 flex items-center gap-1 text-[12px] text-[var(--text-secondary)]">
               <span>Just now</span>
               <span>·</span>
               <Globe className="h-3 w-3" />

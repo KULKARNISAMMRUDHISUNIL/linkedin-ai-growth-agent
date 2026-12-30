@@ -38,6 +38,12 @@
   color-scheme: light;
 }
 
+/* xs is the secondary/button size and sm the body size; nothing renders below 12px */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}
+
 @theme inline {
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
@@ -48,6 +54,7 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", sans-serif;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
@@ -70,6 +77,15 @@ body {
   .subtle-panel {
     background-color: var(--bg-subtle);
     border-radius: 0.75rem;
+  }
+
+  .field {
+    width: 100%;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    background-color: var(--bg-subtle);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9375rem;
   }
 
   .glass {

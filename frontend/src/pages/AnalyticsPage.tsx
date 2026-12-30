@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { Activity, BellRing, Info, Sparkles } from "lucide-react";
+import { Button, EmptyState, Notice, PageHeader } from "../components/ui";
 import { api } from "../lib/api";
 
 interface AnalyticsData {
@@ -91,9 +92,9 @@ export function AnalyticsPage() {
 
   if (!data) {
     return (
-      <div className="surface-card p-8 text-center text-sm text-[var(--text-secondary)]">
+      <EmptyState>
         Loading analytics...
-      </div>
+      </EmptyState>
     );
   }
 
@@ -101,21 +102,16 @@ export function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Growth & Analytics Monitor</h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Formula: <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-xs">{data.engagement_rate_formula}</code>
-          </p>
-        </div>
-        <button
-          type="button"
+      <PageHeader
+        title="Growth & Analytics Monitor"
+        subtitle={<>Formula: <code className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 text-xs">{data.engagement_rate_formula}</code></>}
+      >
+        <Button
           onClick={runInactivityCheck}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-subtle)]"
         >
           <BellRing className="h-4 w-4 text-amber-500" /> Run Inactivity & Decline Check
-        </button>
-      </div>
+        </Button>
+      </PageHeader>
 
       {data.has_estimated_data && (
         <div className="subtle-panel flex items-start gap-2.5 p-3.5 text-xs text-[var(--text-secondary)]">
@@ -127,36 +123,36 @@ export function AnalyticsPage() {
       )}
 
       {alertStatus && (
-        <div role="status" aria-live="polite" className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-600 dark:text-emerald-400">
+        <Notice kind="ok">
           {alertStatus}
-        </div>
+        </Notice>
       )}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-secondary)]">Total Impressions</div>
-          <div className="mt-1 text-2xl font-bold">{summary.total_impressions.toLocaleString()}</div>
+          <div className="mt-1 text-2xl font-semibold">{summary.total_impressions.toLocaleString()}</div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
             30d delta: {summary.impressions_delta_pct >= 0 ? `+${summary.impressions_delta_pct}%` : `${summary.impressions_delta_pct}%`}
           </div>
         </div>
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-secondary)]">Avg Engagement Rate</div>
-          <div className="mt-1 text-2xl font-bold">{summary.engagement_rate}%</div>
+          <div className="mt-1 text-2xl font-semibold">{summary.engagement_rate}%</div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
             {summary.total_reactions} reactions · {summary.total_comments} comments
           </div>
         </div>
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-secondary)]">Followers & Views</div>
-          <div className="mt-1 text-2xl font-bold">{summary.followers_count.toLocaleString()}</div>
+          <div className="mt-1 text-2xl font-semibold">{summary.followers_count.toLocaleString()}</div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
             {summary.profile_views} recent profile views
           </div>
         </div>
         <div className="surface-card p-4">
           <div className="text-xs text-[var(--text-secondary)]">Posting Consistency</div>
-          <div className="mt-1 text-2xl font-bold">{summary.posting_streak_weeks}w streak</div>
+          <div className="mt-1 text-2xl font-semibold">{summary.posting_streak_weeks}w streak</div>
           <div className="mt-1 text-xs text-[var(--text-secondary)]">
             {summary.days_since_last_post} days since last post
           </div>
@@ -165,9 +161,9 @@ export function AnalyticsPage() {
 
       {/* Charts */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
-          <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-            <Activity className="h-4 w-4 text-[#0a66c2]" /> Impressions & Engagement Trend
+        <section className="surface-card p-6">
+          <h2 className="mb-4 text-[17px] font-semibold tracking-tight">
+            Impressions & Engagement Trend
           </h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -177,15 +173,15 @@ export function AnalyticsPage() {
                 <YAxis yAxisId="left" tick={{ fontSize: 11 }} />
                 <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Line yAxisId="left" type="monotone" dataKey="impressions" stroke="#0a66c2" strokeWidth={2.5} name="Impressions" />
+                <Line yAxisId="left" type="monotone" dataKey="impressions" stroke="var(--accent)" strokeWidth={2.5} name="Impressions" />
                 <Line yAxisId="right" type="monotone" dataKey="engagement_rate" stroke="#10b981" strokeWidth={2} name="ER %" />
               </LineChart>
             </ResponsiveContainer>
           </div>
         </section>
 
-        <section className="surface-card p-5">
-          <h2 className="mb-4 text-sm font-semibold">Engagement Rate by Topic (%)</h2>
+        <section className="surface-card p-6">
+          <h2 className="mb-4 text-[17px] font-semibold tracking-tight">Engagement Rate by Topic (%)</h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.by_topic}>
@@ -193,7 +189,7 @@ export function AnalyticsPage() {
                 <XAxis dataKey="topic" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="engagement_rate" fill="#0a66c2" radius={[6, 6, 0, 0]} name="ER %" />
+                <Bar dataKey="engagement_rate" fill="var(--accent)" radius={[6, 6, 0, 0]} name="ER %" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -201,9 +197,9 @@ export function AnalyticsPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="surface-card p-5">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="h-4 w-4 text-[#0a66c2]" /> AI Growth Diagnosis
+        <section className="surface-card p-6">
+          <h2 className="mb-3 text-[17px] font-semibold tracking-tight">
+            AI Growth Diagnosis
           </h2>
           <ul className="space-y-2 text-xs leading-relaxed">
             {data.ai_insights.map((ins, i) => (
@@ -226,14 +222,14 @@ export function AnalyticsPage() {
           </div>
         </section>
 
-        <section className="surface-card p-5">
-          <h2 className="mb-3 text-sm font-semibold">Best Performing Posts</h2>
+        <section className="surface-card p-6">
+          <h2 className="mb-3 text-[17px] font-semibold tracking-tight">Best Performing Posts</h2>
           <div className="space-y-2.5">
             {data.best_posts.map((bp) => (
               <div key={bp.id} className="rounded-xl border border-[var(--border-subtle)] p-3 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{bp.topic}</span>
-                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[11px] capitalize">
+                  <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-[12px] capitalize">
                     {bp.data_source} · {bp.engagement_rate}% ER
                   </span>
                 </div>
