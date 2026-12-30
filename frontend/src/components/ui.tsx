@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
@@ -164,6 +164,78 @@ export function Notice({ kind, children }: { kind: "ok" | "error"; children: Rea
       className="rounded-xl bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-700 dark:text-emerald-400"
     >
       {children}
+    </div>
+  );
+}
+
+interface PopoverProps {
+  trigger: React.ReactNode;
+  triggerLabel?: string;
+  triggerClassName?: string;
+  disabled?: boolean;
+  panelClassName?: string;
+  children: React.ReactNode | ((close: () => void) => React.ReactNode);
+}
+
+/** Button that toggles a small floating panel. Closes on Escape or a click elsewhere. */
+export function Popover({
+  trigger,
+  triggerLabel,
+  triggerClassName,
+  disabled,
+  panelClassName,
+  children,
+}: PopoverProps) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  return (
+    <div ref={rootRef} className="relative inline-flex">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={triggerLabel}
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((prev) => !prev)}
+        className={triggerClassName}
+      >
+        {trigger}
+      </button>
+      {open && (
+        <div
+          className={twMerge(
+            "absolute z-30 rounded-2xl bg-[var(--bg-surface)] p-1.5 text-xs shadow-xl ring-1 ring-[var(--border-subtle)]",
+            panelClassName
+          )}
+        >
+          {typeof children === "function" ? children(close) : children}
+        </div>
+      )}
     </div>
   );
 }

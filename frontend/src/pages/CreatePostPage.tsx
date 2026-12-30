@@ -1,17 +1,7 @@
 import React, { useEffect, useState } from "react";
-import {
-  CalendarPlus,
-  ImagePlus,
-  Loader2,
-  RefreshCw,
-  Send,
-  Sparkles,
-  Wand2,
-  Save,
-  X,
-} from "lucide-react";
+import { ChevronUp, ImagePlus, Loader2, Plus, RefreshCw, Sparkles, X } from "lucide-react";
 import { LinkedInPreview } from "../components/LinkedInPreview";
-import { Button, Notice, PageHeader } from "../components/ui";
+import { Button, Notice, PageHeader, Popover, SegmentedControl, buttonClass } from "../components/ui";
 import { api } from "../lib/api";
 import { PostApproach } from "../types";
 
@@ -44,6 +34,7 @@ export function CreatePostPage({
   const [topic, setTopic] = useState(prefillTopic || "");
   const [contextNotes, setContextNotes] = useState("");
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [refining, setRefining] = useState(false);
@@ -224,17 +215,21 @@ export function CreatePostPage({
     }
   }
 
+  const wordCount = editedContent.trim() ? editedContent.trim().split(/\s+/).length : 0;
+  const cannotRefine = refining || !editedContent;
+  const followUps = [...followUpQuestions, ...(visionSummary?.clarifying_questions || [])];
+
   return (
-    <div className="space-y-6">
-      <PageHeader title="Create Post" subtitle="What would you like to talk about today? Your AI voice profile and Knowledge Base guide every draft." />
+    <div className="space-y-8">
+      <PageHeader title="Create Post" />
 
       <div className="grid gap-6 xl:grid-cols-12">
-        {/* Left column: Prompt + Photo + AI Approaches + Editor */}
-        <div className="space-y-5 xl:col-span-7">
+        {/* Writing area */}
+        <div className="min-w-0 space-y-6 xl:col-span-7">
           <form onSubmit={handleGenerate} className="surface-card space-y-5 p-6">
             <div>
-              <label htmlFor="post-topic" className="mb-1.5 block text-sm font-semibold">
-                What would you like to talk about today?
+              <label htmlFor="post-topic" className="text-xs text-[var(--text-secondary)]">
+                What would you like to talk about?
               </label>
               <input
                 id="post-topic"
@@ -247,107 +242,72 @@ export function CreatePostPage({
                     handleGenerate();
                   }
                 }}
-                placeholder="e.g., Built a latency monitor for our robotics prototype..."
-                className="field"
+                placeholder="Built a latency monitor for our robotics prototype"
+                className="field mt-2 text-[17px]"
               />
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-3 flex flex-wrap gap-1.5">
                 {QUICK_PROMPTS.map((qp) => (
-                  <button
-                    key={qp}
-                    type="button"
-                    onClick={() => setTopic(qp)}
-                    className="rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
-                  >
+                  <Button key={qp} size="sm" onClick={() => setTopic(qp)}>
                     {qp}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
 
-            <div>
-              <label htmlFor="post-context" className="mb-1.5 block text-sm font-medium">
-                Real Context / Key Details (optional — prevents any AI guesswork)
-              </label>
-              <textarea
-                id="post-context"
-                rows={3}
-                value={contextNotes}
-                onChange={(e) => setContextNotes(e.target.value)}
-                placeholder="Share what actually happened, specific numbers, collaborators, or the lesson you walked away with..."
-                className="field"
-              />
-            </div>
-
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <span className="text-sm font-medium">Upload Photographs (Multi-photo supported)</span>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-subtle)]">
-                  <ImagePlus className="h-3.5 w-3.5" />
-                  {uploading ? "Uploading..." : "Add Photos"}
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    multiple
-                    onChange={handleFileUpload}
-                    className="sr-only"
-                  />
+            {detailsOpen && (
+              <div>
+                <label htmlFor="post-context" className="text-xs text-[var(--text-secondary)]">
+                  Real details the AI should stick to (optional)
                 </label>
+                <textarea
+                  id="post-context"
+                  rows={3}
+                  value={contextNotes}
+                  onChange={(e) => setContextNotes(e.target.value)}
+                  placeholder="What happened, specific numbers, who you worked with, what you learned"
+                  className="field mt-2"
+                />
               </div>
-              {mediaUrls.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {mediaUrls.map((url) => (
-                    <div key={url} className="relative h-20 w-28 overflow-hidden rounded-lg border border-[var(--border-subtle)]">
-                      <img src={url} alt="Uploaded preview" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        onClick={() => setMediaUrls((prev) => prev.filter((u) => u !== url))}
-                        aria-label="Remove uploaded photo"
-                        className="absolute right-1 top-1 rounded-full bg-black/65 p-1 text-white"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
 
-            <Button
-              variant="primary"
-              type="submit"
-              disabled={generating}
-              className="w-full"
-            >
-              {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              {generating ? "Analyzing voice, KB & photos..." : "Generate 3 Personalized Approaches"}
-            </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Button variant="ghost" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((prev) => !prev)}>
+                {detailsOpen ? <ChevronUp className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                {detailsOpen ? "Hide details" : contextNotes ? "Edit details" : "Add details"}
+              </Button>
+              <span className="ai-glow inline-flex">
+                <Button variant="primary" size="lg" type="submit" disabled={generating} className="disabled:opacity-100">
+                  {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                  {generating ? "Generating..." : "Generate"}
+                </Button>
+              </span>
+            </div>
           </form>
 
-          {/* Vision AI observations & Follow-up prompts */}
+          {/* Vision AI observations & follow-up prompts */}
           {(visionSummary || followUpQuestions.length > 0 || kbGrounded.length > 0) && (
-            <div className="surface-card space-y-3 p-4 text-xs">
+            <div className="surface-card space-y-4 p-6 text-xs">
               {engineUsed && (
                 <div className="text-[var(--text-secondary)]">
-                  Generated with <span className="font-semibold">{engineUsed}</span>
-                  {kbGrounded.length > 0 &&
-                    ` · Grounded in KB: ${kbGrounded.map((k) => k.title).join(", ")}`}
+                  Generated with {engineUsed}
+                  {kbGrounded.length > 0 && ` · Based on ${kbGrounded.map((k) => k.title).join(", ")}`}
                 </div>
               )}
-              {visionSummary && visionSummary.visual_observations && (
-                <div className="subtle-panel p-3">
-                  <div className="font-semibold">Photo Vision Observations ({visionSummary.engine}):</div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[var(--text-secondary)]">
+              {visionSummary?.visual_observations && (
+                <div>
+                  <div className="font-medium">Seen in your photos ({visionSummary.engine})</div>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-[var(--text-secondary)]">
                     {visionSummary.visual_observations.map((obs, idx) => (
                       <li key={idx}>{obs}</li>
                     ))}
                   </ul>
                 </div>
               )}
-              {(followUpQuestions.length > 0 || (visionSummary?.clarifying_questions?.length ?? 0) > 0) && (
-                <div className="subtle-panel p-3">
-                  <div className="font-semibold">Optional Follow-ups (add to Context above & regenerate):</div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[var(--text-secondary)]">
-                    {[...followUpQuestions, ...(visionSummary?.clarifying_questions || [])].map((q, idx) => (
+              {followUps.length > 0 && (
+                <div>
+                  <div className="font-medium">Answer these in details, then generate again</div>
+                  <ul className="mt-1 list-disc space-y-1 pl-4 text-[var(--text-secondary)]">
+                    {followUps.map((q, idx) => (
                       <li key={idx}>{q}</li>
                     ))}
                   </ul>
@@ -356,88 +316,119 @@ export function CreatePostPage({
             </div>
           )}
 
-          {/* 3 Approaches + Editor */}
           <div className="surface-card space-y-5 p-6">
             {approaches.length > 0 && (
-              <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--bg-subtle)] p-1">
-                {approaches.map((a) => (
-                  <button
-                    key={a.approach}
-                    type="button"
-                    onClick={() => selectApproach(a.approach)}
-                    className={`rounded-lg px-2.5 py-2 text-xs font-medium transition ${
-                      activeApproach === a.approach
-                        ? "bg-[var(--bg-surface)] shadow-sm"
-                        : "text-[var(--text-secondary)]"
-                    }`}
-                  >
-                    {a.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                label="Writing approach"
+                value={activeApproach}
+                onChange={selectApproach}
+                options={approaches.map((a) => ({
+                  value: a.approach,
+                  label: a.approach.charAt(0).toUpperCase() + a.approach.slice(1),
+                }))}
+              />
             )}
 
             <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label htmlFor="post-editor" className="text-sm font-semibold">
-                  Editable Post Content
-                </label>
-                <span className="text-xs text-[var(--text-secondary)]">
-                  {editedContent.trim() ? `${editedContent.trim().split(/\s+/).length} words` : "0 words"}
-                </span>
+              <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                <label htmlFor="post-editor">Your post</label>
+                <span>{wordCount} words</span>
               </div>
               <textarea
                 id="post-editor"
                 rows={11}
                 value={editedContent}
                 onChange={(e) => setEditedContent(e.target.value)}
-                placeholder="Generate an approach above or write directly..."
-                className="field leading-relaxed"
+                placeholder="Generate a draft above, or start writing."
+                className="mt-3 field-sizing-content min-h-72 w-full resize-none bg-transparent text-[17px] leading-[1.6] placeholder:text-[var(--text-secondary)] focus-visible:outline-none"
               />
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                disabled={refining || !editedContent}
-                onClick={() => handleRefine("regenerate")}
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Regenerate
-              </Button>
-              <Button
-                size="sm"
-                disabled={refining || !editedContent}
-                onClick={() => handleRefine("shorten")}
-              >
-                Shorten
-              </Button>
-              <Button
-                size="sm"
-                disabled={refining || !editedContent}
-                onClick={() => handleRefine("expand")}
-              >
-                Expand
-              </Button>
-              <Button
-                size="sm"
-                disabled={refining || !editedContent}
-                onClick={() => handleRefine("tone_shift", "technical")}
-              >
-                <Wand2 className="h-3.5 w-3.5" /> More Technical
-              </Button>
-              <Button
-                size="sm"
-                disabled={refining || !editedContent}
-                onClick={() => handleRefine("tone_shift", "reflective")}
-              >
-                More Reflective
-              </Button>
-            </div>
+            {mediaUrls.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {mediaUrls.map((url) => (
+                  <div key={url} className="relative h-20 w-28 overflow-hidden rounded-xl">
+                    <img src={url} alt="Uploaded preview" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setMediaUrls((prev) => prev.filter((u) => u !== url))}
+                      aria-label="Remove uploaded photo"
+                      className="absolute right-1 top-1 cursor-pointer rounded-full bg-black/65 p-1 text-white"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div
+            role="group"
+            aria-label="Editing tools"
+            className="glass sticky bottom-4 z-10 mx-auto flex w-fit max-w-full items-center rounded-full p-1.5 shadow-lg ring-1 ring-[var(--border-subtle)]"
+          >
+            <label
+              className={buttonClass(
+                "ghost",
+                "md",
+                "px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+              )}
+            >
+              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+              <span className="sr-only sm:not-sr-only">{uploading ? "Uploading..." : "Add photos"}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                multiple
+                onChange={handleFileUpload}
+                className="sr-only"
+              />
+            </label>
+            <Button variant="ghost" className="px-3" disabled={cannotRefine} onClick={() => handleRefine("regenerate")}>
+              <RefreshCw className={`h-4 w-4 ${refining ? "animate-spin" : ""}`} />
+              <span className="sr-only sm:not-sr-only">Regenerate</span>
+            </Button>
+            <Button variant="ghost" className="px-3" disabled={cannotRefine} onClick={() => handleRefine("shorten")}>
+              Shorten
+            </Button>
+            <Button variant="ghost" className="px-3" disabled={cannotRefine} onClick={() => handleRefine("expand")}>
+              Expand
+            </Button>
+            <Popover
+              trigger={
+                <>
+                  Tone <ChevronUp className="h-3.5 w-3.5" />
+                </>
+              }
+              triggerClassName={buttonClass("ghost", "md", "px-3")}
+              disabled={cannotRefine}
+              panelClassName="bottom-full right-0 mb-3 w-44"
+            >
+              {(close) =>
+                [
+                  ["technical", "More technical"],
+                  ["reflective", "More reflective"],
+                ].map(([tone, label]) => (
+                  <button
+                    key={tone}
+                    type="button"
+                    onClick={() => {
+                      close();
+                      handleRefine("tone_shift", tone);
+                    }}
+                    className="block w-full cursor-pointer rounded-xl px-3 py-2 text-left hover:bg-black/[0.05] dark:hover:bg-white/10"
+                  >
+                    {label}
+                  </button>
+                ))
+              }
+            </Popover>
           </div>
         </div>
 
-        {/* Right column: Realistic Preview + Schedule & Publish */}
-        <div className="space-y-5 xl:col-span-5">
+        {/* Preview and publishing, kept apart from the editing tools */}
+        <div className="min-w-0 space-y-6 self-start xl:sticky xl:top-8 xl:col-span-5">
           <LinkedInPreview
             authorName={authorName}
             authorHeadline={authorHeadline}
@@ -446,13 +437,13 @@ export function CreatePostPage({
             isConnected={isConnected}
           />
 
-          <div className="surface-card space-y-5 p-6">
-            <h2 className="text-[17px] font-semibold tracking-tight">Schedule & Publish</h2>
+          <section className="surface-card space-y-4 p-6">
+            <h2 className="text-[17px] font-semibold tracking-tight">Publish</h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label htmlFor="sched-dt" className="mb-1 block text-xs font-medium">
-                  Publish Date & Time
+                <label htmlFor="sched-dt" className="mb-1.5 block text-xs text-[var(--text-secondary)]">
+                  Date and time
                 </label>
                 <input
                   id="sched-dt"
@@ -463,7 +454,7 @@ export function CreatePostPage({
                 />
               </div>
               <div>
-                <label htmlFor="sched-tz" className="mb-1 block text-xs font-medium">
+                <label htmlFor="sched-tz" className="mb-1.5 block text-xs text-[var(--text-secondary)]">
                   Timezone
                 </label>
                 <select
@@ -481,54 +472,36 @@ export function CreatePostPage({
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <label className="flex items-center gap-2 text-xs">
               <input
                 type="checkbox"
                 checked={requireApproval}
                 onChange={(e) => setRequireApproval(e.target.checked)}
                 className="h-4 w-4 rounded"
               />
-              Require final manual approval before scheduled auto-publish
+              Ask me before a scheduled post goes out
             </label>
 
-            {errorMsg && (
-              <Notice kind="error">
-                {errorMsg}
-              </Notice>
-            )}
-            {statusMsg && (
-              <Notice kind="ok">
-                {statusMsg}
-              </Notice>
-            )}
+            {errorMsg && <Notice kind="error">{errorMsg}</Notice>}
+            {statusMsg && <Notice kind="ok">{statusMsg}</Notice>}
 
             <div className="flex flex-wrap gap-2">
-              <Button
-                disabled={submitting || !editedContent}
-                onClick={handleSaveDraft}
-                className="flex-1"
-              >
-                <Save className="h-3.5 w-3.5" /> Save Draft
+              <Button className="flex-1 py-2.5" disabled={submitting || !editedContent} onClick={handleSaveDraft}>
+                Save Draft
+              </Button>
+              <Button className="flex-1 py-2.5" disabled={submitting || !editedContent} onClick={handleSchedule}>
+                Schedule
               </Button>
               <Button
                 variant="primary"
-                disabled={submitting || !editedContent}
-                onClick={handleSchedule}
-                className="flex-1"
-              >
-                <CalendarPlus className="h-3.5 w-3.5" /> Schedule
-              </Button>
-              <Button
-                variant="primary"
+                className="w-full py-2.5"
                 disabled={submitting || !editedContent}
                 onClick={handlePublishNow}
-                className="w-full"
               >
-                <Send className="h-3.5 w-3.5" />
                 Publish to LinkedIn Now
               </Button>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </div>

@@ -88,6 +88,23 @@ body {
     font-size: 0.9375rem;
   }
 
+  /* Reserved for the AI Generate button */
+  .ai-glow {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ai-glow::before {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    z-index: -1;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #0a84ff, #bf5af2, #ff375f, #ff9f0a);
+    filter: blur(9px);
+    opacity: 0.45;
+  }
+
   .glass {
     background-color: color-mix(in srgb, var(--bg-surface) 72%, transparent);
     backdrop-filter: blur(22px) saturate(180%);
